@@ -101,8 +101,8 @@ fun ReliefManagementScreen(
     onClaimRequest: (String) -> Unit,
     onReleaseRequest: (String) -> Unit,
     onDeleteRequest: (String) -> Unit,
-    onOpenAllocations: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenAllocations: () -> Unit = {}
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedStatus by rememberSaveable { mutableStateOf<ReliefStatus?>(null) }
