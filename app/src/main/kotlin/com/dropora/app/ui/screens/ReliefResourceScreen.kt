@@ -99,8 +99,8 @@ fun ReliefResourceScreen(
         hubName: String
     ) -> ReliefResource,
     onDeleteResource: (String) -> Unit,
-    onOpenAllocations: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenAllocations: () -> Unit = {}
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf<ReliefCategory?>(null) }
