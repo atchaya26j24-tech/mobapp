@@ -338,4 +338,79 @@ object SampleData {
             )
         )
     }
+
+    val initialReliefResources: List<ReliefResource> = listOf(
+        ReliefResource(
+            id = "res-1",
+            sku = "RES-WTR-01",
+            name = "Drinking Water Cans (20L)",
+            category = ReliefCategory.WATER,
+            quantity = 68,
+            unit = "cans",
+            reorderThreshold = 25,
+            maxCapacity = 100,
+            hubName = "T. Nagar Hub",
+            lastUpdatedLabel = "Updated 20m ago"
+        ),
+        ReliefResource(
+            id = "res-2",
+            sku = "RES-FD-02",
+            name = "Dry Ration Family Kits",
+            category = ReliefCategory.FOOD,
+            quantity = 18,
+            unit = "kits",
+            reorderThreshold = 25,
+            maxCapacity = 80,
+            hubName = "Guindy Gateway",
+            lastUpdatedLabel = "Updated 1h ago"
+        ),
+        ReliefResource(
+            id = "res-3",
+            sku = "RES-MED-03",
+            name = "Emergency First-Aid Kits",
+            category = ReliefCategory.MEDICAL,
+            quantity = 42,
+            unit = "boxes",
+            reorderThreshold = 15,
+            maxCapacity = 60,
+            hubName = "Adyar Locker Pod",
+            lastUpdatedLabel = "Updated 2h ago"
+        ),
+        ReliefResource(
+            id = "res-4",
+            sku = "RES-SHL-04",
+            name = "Waterproof Tarpaulin Sheets",
+            category = ReliefCategory.SHELTER,
+            quantity = 0,
+            unit = "sheets",
+            reorderThreshold = 10,
+            maxCapacity = 40,
+            hubName = "Velachery Corner",
+            lastUpdatedLabel = "Depleted today"
+        ),
+        ReliefResource(
+            id = "res-5",
+            sku = "RES-CL-05",
+            name = "Thermal Blankets",
+            category = ReliefCategory.CLOTHING,
+            quantity = 95,
+            unit = "blankets",
+            reorderThreshold = 20,
+            maxCapacity = 120,
+            hubName = "Tech Park Station",
+            lastUpdatedLabel = "Updated 3h ago"
+        ),
+        ReliefResource(
+            id = "res-6",
+            sku = "RES-OTH-06",
+            name = "Solar Lanterns & Power Packs",
+            category = ReliefCategory.OTHER,
+            quantity = 11,
+            unit = "packs",
+            reorderThreshold = 15,
+            maxCapacity = 50,
+            hubName = "Guindy Gateway",
+            lastUpdatedLabel = "Updated 4h ago"
+        )
+    )
 }

@@ -13,7 +13,9 @@ import com.dropora.app.data.DroporaRepository
 import com.dropora.app.data.PackageSize
 import com.dropora.app.data.ReliefCategory
 import com.dropora.app.data.ReliefRequest
+import com.dropora.app.data.ReliefResource
 import com.dropora.app.data.ReliefUrgency
+import com.dropora.app.data.StockLevel
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +32,7 @@ data class DroporaUiState(
     val drops: List<DropItem> = emptyList(),
     val hubs: List<DropHub> = emptyList(),
     val reliefRequests: List<ReliefRequest> = emptyList(),
+    val reliefResources: List<ReliefResource> = emptyList(),
     val volunteerRoster: List<String> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val searchQuery: String = "",
@@ -65,6 +68,12 @@ data class DroporaUiState(
 
     val openReliefRequestsCount: Int
         get() = reliefRequests.count { it.status.isOpen }
+
+    val lowStockResourcesCount: Int
+        get() = reliefResources.count { it.stockLevel != StockLevel.HEALTHY }
+
+    val totalResourceUnits: Int
+        get() = reliefResources.sumOf { it.quantity }
 
     val filteredDrops: List<DropItem>
         get() {
@@ -107,6 +116,7 @@ class DroporaViewModel(
             drops = repository.drops.value,
             hubs = repository.hubs.value,
             reliefRequests = repository.reliefRequests.value,
+            reliefResources = repository.reliefResources.value,
             volunteerRoster = repository.volunteerRoster,
             settings = repository.settings.value
         )
@@ -359,6 +369,38 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun addReliefResource(
+        name: String,
+        category: ReliefCategory,
+        quantity: Int,
+        unit: String,
+        reorderThreshold: Int,
+        maxCapacity: Int,
+        hubName: String
+    ): ReliefResource {
+        val created = repository.addReliefResource(
+            name = name,
+            category = category,
+            quantity = quantity,
+            unit = unit,
+            reorderThreshold = reorderThreshold,
+            maxCapacity = maxCapacity,
+            hubName = hubName
+        )
+        syncFromRepository()
+        return created
+    }
+
+    fun adjustResourceQuantity(resourceId: String, delta: Int) {
+        repository.adjustResourceQuantity(resourceId, delta)
+        syncFromRepository()
+    }
+
+    fun deleteReliefResource(resourceId: String) {
+        repository.deleteReliefResource(resourceId)
+        syncFromRepository()
+    }
+
     fun resetPassword(email: String, newPassword: String) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }
@@ -412,6 +454,7 @@ class DroporaViewModel(
                 drops = repository.drops.value,
                 hubs = repository.hubs.value,
                 reliefRequests = repository.reliefRequests.value,
+                reliefResources = repository.reliefResources.value,
                 settings = repository.settings.value
             )
         }

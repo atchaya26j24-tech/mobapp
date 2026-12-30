@@ -203,3 +203,33 @@ data class ReliefRequest(
     val assignedVolunteer: String? = null,
     val createdAtMillis: Long
 )
+
+enum class StockLevel(val label: String) {
+    OUT_OF_STOCK("Out of Stock"),
+    LOW("Low Stock"),
+    HEALTHY("In Stock")
+}
+
+@Serializable
+data class ReliefResource(
+    val id: String,
+    val sku: String,
+    val name: String,
+    val category: ReliefCategory,
+    val quantity: Int,
+    val unit: String,
+    val reorderThreshold: Int,
+    val maxCapacity: Int,
+    val hubName: String,
+    val lastUpdatedLabel: String
+) {
+    val stockLevel: StockLevel
+        get() = when {
+            quantity <= 0 -> StockLevel.OUT_OF_STOCK
+            quantity <= reorderThreshold -> StockLevel.LOW
+            else -> StockLevel.HEALTHY
+        }
+
+    val fillFraction: Float
+        get() = if (maxCapacity > 0) (quantity.toFloat() / maxCapacity).coerceIn(0f, 1f) else 0f
+}

@@ -99,6 +99,7 @@ fun AdminScreen(
     onAdjustHubLockers: (hubId: String, delta: Int) -> Unit,
     onAdvanceReliefStatus: (String) -> Unit = {},
     onOpenReliefManagement: () -> Unit = {},
+    onOpenReliefResources: () -> Unit = {},
     onOpenDropDetail: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -253,12 +254,13 @@ fun AdminScreen(
                         Surface(
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable { selectedSection = 2 },
+                                .clickable { onOpenReliefResources() },
                             shape = RoundedCornerShape(12.dp),
                             color = Color.White.copy(alpha = 0.16f)
                         ) {
                             Text(
-                                text = "Manage Hubs →",
+                                text = if (uiState.lowStockResourcesCount > 0) "Resources (${uiState.lowStockResourcesCount} low) →"
+                                else "Resources →",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color.White,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)

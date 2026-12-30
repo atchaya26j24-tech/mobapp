@@ -32,6 +32,9 @@ class DroporaRepository(context: Context) {
     private val _reliefRequests = MutableStateFlow(loadReliefRequests())
     val reliefRequests: StateFlow<List<ReliefRequest>> = _reliefRequests.asStateFlow()
 
+    private val _reliefResources = MutableStateFlow(loadReliefResources())
+    val reliefResources: StateFlow<List<ReliefResource>> = _reliefResources.asStateFlow()
+
     val volunteerRoster: List<String> = listOf(
         "Priya S.",
         "Arjun Nair",
@@ -273,6 +276,58 @@ class DroporaRepository(context: Context) {
         persistReliefRequests(updated)
     }
 
+    fun addReliefResource(
+        name: String,
+        category: ReliefCategory,
+        quantity: Int,
+        unit: String,
+        reorderThreshold: Int,
+        maxCapacity: Int,
+        hubName: String
+    ): ReliefResource {
+        val safeMax = maxCapacity.coerceAtLeast(quantity.coerceAtLeast(1))
+        val safeThreshold = reorderThreshold.coerceIn(1, safeMax)
+        val sku = "RES-${category.name.take(3)}-${(_reliefResources.value.size + 1).toString().padStart(2, '0')}"
+        val created = ReliefResource(
+            id = UUID.randomUUID().toString(),
+            sku = sku,
+            name = name.trim(),
+            category = category,
+            quantity = quantity.coerceIn(0, safeMax),
+            unit = unit.trim().ifEmpty { "units" },
+            reorderThreshold = safeThreshold,
+            maxCapacity = safeMax,
+            hubName = hubName.trim().ifEmpty { "T. Nagar Hub" },
+            lastUpdatedLabel = "Just now"
+        )
+        val updated = listOf(created) + _reliefResources.value
+        _reliefResources.value = updated
+        persistReliefResources(updated)
+        return created
+    }
+
+    fun adjustResourceQuantity(resourceId: String, delta: Int) {
+        val updated = _reliefResources.value.map { res ->
+            if (res.id == resourceId) {
+                val nextQty = (res.quantity + delta).coerceIn(0, res.maxCapacity)
+                res.copy(
+                    quantity = nextQty,
+                    lastUpdatedLabel = "Updated just now"
+                )
+            } else {
+                res
+            }
+        }
+        _reliefResources.value = updated
+        persistReliefResources(updated)
+    }
+
+    fun deleteReliefResource(resourceId: String) {
+        val updated = _reliefResources.value.filterNot { it.id == resourceId }
+        _reliefResources.value = updated
+        persistReliefResources(updated)
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null
@@ -296,6 +351,8 @@ class DroporaRepository(context: Context) {
         val seededRelief = SampleData.initialReliefRequests()
         _reliefRequests.value = seededRelief
         persistReliefRequests(seededRelief)
+        _reliefResources.value = SampleData.initialReliefResources
+        persistReliefResources(SampleData.initialReliefResources)
     }
 
     private fun generateUniqueTrackingCode(): String {
@@ -369,11 +426,30 @@ class DroporaRepository(context: Context) {
         }
     }
 
+    private fun loadReliefResources(): List<ReliefResource> {
+        val raw = prefs.getString(KEY_RESOURCES, null)
+        if (raw.isNullOrBlank()) {
+            val seeded = SampleData.initialReliefResources
+            persistReliefResources(seeded)
+            return seeded
+        }
+        return runCatching { json.decodeFromString<List<ReliefResource>>(raw) }
+            .getOrElse { SampleData.initialReliefResources }
+    }
+
+    private fun persistReliefResources(resources: List<ReliefResource>) {
+        runCatching {
+            val encoded = json.encodeToString(resources)
+            prefs.edit().putString(KEY_RESOURCES, encoded).apply()
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "dropora_prefs"
         private const val KEY_DROPS = "drops_json"
         private const val KEY_SETTINGS = "settings_json"
         private const val KEY_HUBS = "hubs_json"
         private const val KEY_RELIEF = "relief_requests_json"
+        private const val KEY_RESOURCES = "relief_resources_json"
     }
 }

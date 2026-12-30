@@ -51,6 +51,7 @@ import com.dropora.app.ui.screens.HubsScreen
 import com.dropora.app.ui.screens.ProfileScreen
 import com.dropora.app.ui.screens.ReliefManagementScreen
 import com.dropora.app.ui.screens.ReliefRequestScreen
+import com.dropora.app.ui.screens.ReliefResourceScreen
 import com.dropora.app.ui.screens.VolunteerScreen
 import com.dropora.app.ui.viewmodel.DroporaViewModel
 import kotlinx.coroutines.launch
@@ -65,6 +66,7 @@ private object Routes {
     const val EDIT_PROFILE = "edit_profile"
     const val RELIEF = "relief"
     const val RELIEF_MANAGE = "relief_manage"
+    const val RELIEF_RESOURCES = "relief_resources"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -218,6 +220,7 @@ fun DroporaApp(
                                 }
                             },
                             onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
+                            onOpenReliefResources = { navController.navigate(Routes.RELIEF_RESOURCES) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -248,6 +251,7 @@ fun DroporaApp(
                                 }
                             },
                             onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
+                            onOpenReliefResources = { navController.navigate(Routes.RELIEF_RESOURCES) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -374,6 +378,33 @@ fun DroporaApp(
                         onDeleteRequest = { id ->
                             viewModel.deleteReliefRequest(id)
                             showMessage("Relief request removed")
+                        }
+                    )
+                }
+
+                composable(Routes.RELIEF_RESOURCES) {
+                    ReliefResourceScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onAdjustQuantity = { id, delta ->
+                            viewModel.adjustResourceQuantity(id, delta)
+                        },
+                        onAddResource = { name, cat, qty, unit, threshold, maxCap, hub ->
+                            val created = viewModel.addReliefResource(
+                                name = name,
+                                category = cat,
+                                quantity = qty,
+                                unit = unit,
+                                reorderThreshold = threshold,
+                                maxCapacity = maxCap,
+                                hubName = hub
+                            )
+                            showMessage("Added ${created.name} (${created.sku})")
+                            created
+                        },
+                        onDeleteResource = { id ->
+                            viewModel.deleteReliefResource(id)
+                            showMessage("Resource removed from inventory")
                         }
                     )
                 }

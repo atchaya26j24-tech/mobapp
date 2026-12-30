@@ -3,8 +3,10 @@ package com.dropora.app
 import com.dropora.app.data.AppSettings
 import com.dropora.app.data.DropItem
 import com.dropora.app.data.ReliefRequest
+import com.dropora.app.data.ReliefResource
 import com.dropora.app.data.ReliefStatus
 import com.dropora.app.data.SampleData
+import com.dropora.app.data.StockLevel
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
 import kotlinx.serialization.encodeToString
@@ -83,5 +85,17 @@ class DroporaModelsTest {
         assertEquals(ReliefStatus.ASSIGNED, ReliefStatus.REVIEWED.nextStatus())
         assertEquals(ReliefStatus.FULFILLED, ReliefStatus.ASSIGNED.nextStatus())
         assertEquals(null, ReliefStatus.FULFILLED.nextStatus())
+    }
+
+    @Test
+    fun reliefResources_roundTripAndClassifyStockLevels() {
+        val initial = SampleData.initialReliefResources
+        val encoded = json.encodeToString(initial)
+        val decoded = json.decodeFromString<List<ReliefResource>>(encoded)
+
+        assertEquals(initial.size, decoded.size)
+        assertEquals(StockLevel.HEALTHY, initial.first { it.quantity > it.reorderThreshold }.stockLevel)
+        assertEquals(StockLevel.LOW, initial.first { it.quantity in 1..it.reorderThreshold }.stockLevel)
+        assertEquals(StockLevel.OUT_OF_STOCK, initial.first { it.quantity == 0 }.stockLevel)
     }
 }

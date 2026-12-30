@@ -83,6 +83,7 @@ fun VolunteerScreen(
     onReleaseDrop: (String) -> Unit,
     onAdvanceStatus: (String) -> Unit,
     onOpenReliefManagement: () -> Unit = {},
+    onOpenReliefResources: () -> Unit = {},
     onOpenDropDetail: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -352,6 +353,15 @@ fun VolunteerScreen(
                                 text = "Claim & deliver emergency community supplies",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "${uiState.totalResourceUnits} units stocked · ${uiState.lowStockResourcesCount} low stock →",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SunsetOrange,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .padding(top = 4.dp)
+                                    .clickable(onClick = onOpenReliefResources)
                             )
                         }
                         Icon(
