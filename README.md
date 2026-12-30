@@ -116,11 +116,14 @@ app/src/main/kotlin/com/dropora/app/
 # Run unit tests
 .\gradlew.bat testDebugUnitTest
 
-# Build debug APK
+# Build debug APK and export as dropora.apk in the project root
+.\gradlew.bat exportDroporaApk
+
+# Or build debug APK directly
 .\gradlew.bat assembleDebug
 ```
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+The exported working APK is generated at `dropora.apk` (and `app/build/outputs/apk/debug/app-debug.apk`).
 Open the folder in **Android Studio** to run directly on an emulator or physical device.
 
 ### Google Maps API Key Setup (Optional for Live Tiles)
