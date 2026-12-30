@@ -14,6 +14,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 
 - **Animated Splash Screen**: Branded Deep Navy → Royal Blue launch screen with a bouncing Dropora parcel logo, falling orange drop arrow, impact pulse ring, two-tone wordmark reveal, progress indicator, and tap-to-skip crossfade (plus matching Android 12+ system splash background to prevent white flash).
 - **Welcome Page**: Modern Blue, White & Orange onboarding page with an animated route & parcel illustration, floating badges, key feature highlights, Skip button, and a prominent Sunset Orange **Get Started** CTA persisted across launches (and replayable from Profile).
+- **Separate Login Page**: Dedicated Blue, White & Orange sign-in screen with an overlapping white form card, email/password validation, password visibility toggle, Remember Me, Forgot Password reset dialog, Google & Guest quick sign-in, Create Account modal, animated loading state, and Sign Out from Profile.
 - **Home Dashboard**: Greeting header, quick Track-by-ID lookup, hero active delivery card with animated progress bar, quick actions, and recent drops feed.
 - **Create Drop**: Interactive parcel booking form with package size cards, weight slider, Eco / Standard / Express delivery speeds, fragile & insurance protection toggles, live fare breakdown, validation, and instant `DRP-XXXXXX` tracking ID generation.
 - **Live Tracking & Drop Details**: Copyable tracking code, route summary, package specifications, full vertical tracking timeline, one-tap status progression (`Order Placed` → `Picked Up` → `In Transit` → `Out for Delivery` → `Delivered`), and cancel/delete confirmation dialogs.
@@ -38,6 +39,7 @@ app/src/main/kotlin/com/dropora/app/
 ├── MainActivity.kt
 ├── data/
 │   ├── Models.kt             # DropItem, DropStatus, DropHub, AppSettings, enums
+│   ├── AuthValidator.kt      # Login email/password validation & display name helper
 │   ├── FareCalculator.kt     # Fare breakdown, tracking code generator, event templates
 │   ├── SampleData.kt         # Pre-seeded demo shipments and smart locker hubs
 │   └── DroporaRepository.kt  # StateFlow + SharedPreferences JSON persistence
@@ -48,6 +50,7 @@ app/src/main/kotlin/com/dropora/app/
     ├── screens/
     │   ├── SplashScreen.kt
     │   ├── WelcomeScreen.kt
+    │   ├── LoginScreen.kt
     │   ├── HomeScreen.kt
     │   ├── DropsScreen.kt
     │   ├── CreateDropScreen.kt

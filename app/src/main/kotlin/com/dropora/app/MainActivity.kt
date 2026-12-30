@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dropora.app.data.DroporaRepository
 import com.dropora.app.ui.DroporaApp
+import com.dropora.app.ui.screens.LoginScreen
 import com.dropora.app.ui.screens.SplashScreen
 import com.dropora.app.ui.screens.WelcomeScreen
 import com.dropora.app.ui.theme.DroporaTheme
@@ -29,6 +30,7 @@ import com.dropora.app.ui.viewmodel.DroporaViewModel
 private enum class LaunchStage {
     SPLASH,
     WELCOME,
+    LOGIN,
     MAIN
 }
 
@@ -58,7 +60,7 @@ class MainActivity : ComponentActivity() {
                                         fadeOut(tween(340)) + scaleOut(targetScale = 1.04f, animationSpec = tween(340))
                                     )
                             }
-                            targetState == LaunchStage.MAIN -> {
+                            targetState == LaunchStage.MAIN || targetState == LaunchStage.LOGIN -> {
                                 (fadeIn(tween(380)) + slideInHorizontally(tween(380)) { it / 6 })
                                     .togetherWith(
                                         fadeOut(tween(280)) + slideOutHorizontally(tween(280)) { -it / 6 }
@@ -76,10 +78,10 @@ class MainActivity : ComponentActivity() {
                             SplashScreen(
                                 themeMode = uiState.settings.themeMode,
                                 onFinished = {
-                                    stage = if (uiState.settings.hasSeenWelcome) {
-                                        LaunchStage.MAIN
-                                    } else {
-                                        LaunchStage.WELCOME
+                                    stage = when {
+                                        !uiState.settings.hasSeenWelcome -> LaunchStage.WELCOME
+                                        !uiState.settings.isLoggedIn -> LaunchStage.LOGIN
+                                        else -> LaunchStage.MAIN
                                     }
                                 }
                             )
@@ -89,6 +91,30 @@ class MainActivity : ComponentActivity() {
                                 themeMode = uiState.settings.themeMode,
                                 onGetStarted = {
                                     viewModel.completeWelcome()
+                                    stage = if (uiState.settings.isLoggedIn) {
+                                        LaunchStage.MAIN
+                                    } else {
+                                        LaunchStage.LOGIN
+                                    }
+                                }
+                            )
+                        }
+                        LaunchStage.LOGIN -> {
+                            LoginScreen(
+                                themeMode = uiState.settings.themeMode,
+                                initialEmail = uiState.settings.userEmail,
+                                initialRememberMe = uiState.settings.rememberMe,
+                                onBack = { stage = LaunchStage.WELCOME },
+                                onSignIn = { email, displayName, rememberMe ->
+                                    viewModel.signIn(
+                                        email = email,
+                                        displayName = displayName,
+                                        rememberMe = rememberMe
+                                    )
+                                    stage = LaunchStage.MAIN
+                                },
+                                onContinueAsGuest = {
+                                    viewModel.signInAsGuest()
                                     stage = LaunchStage.MAIN
                                 }
                             )
@@ -96,7 +122,11 @@ class MainActivity : ComponentActivity() {
                         LaunchStage.MAIN -> {
                             DroporaApp(
                                 viewModel = viewModel,
-                                onOpenWelcome = { stage = LaunchStage.WELCOME }
+                                onOpenWelcome = { stage = LaunchStage.WELCOME },
+                                onSignOut = {
+                                    viewModel.signOut()
+                                    stage = LaunchStage.LOGIN
+                                }
                             )
                         }
                     }

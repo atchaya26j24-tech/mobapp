@@ -74,7 +74,8 @@ private val bottomTabs = listOf(
 @Composable
 fun DroporaApp(
     viewModel: DroporaViewModel,
-    onOpenWelcome: () -> Unit = {}
+    onOpenWelcome: () -> Unit = {},
+    onSignOut: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -225,6 +226,7 @@ fun DroporaApp(
                             showMessage("Sample shipments restored")
                         },
                         onOpenWelcome = onOpenWelcome,
+                        onSignOut = onSignOut,
                         modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                     )
                 }

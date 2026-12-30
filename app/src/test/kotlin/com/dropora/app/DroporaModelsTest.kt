@@ -34,13 +34,16 @@ class DroporaModelsTest {
             userName = "Dropora Tester",
             themeMode = ThemeMode.DARK,
             notificationsEnabled = false,
-            hasSeenWelcome = true
+            hasSeenWelcome = true,
+            isLoggedIn = true,
+            rememberMe = false
         )
         val encoded = json.encodeToString(settings)
         val decoded = json.decodeFromString<AppSettings>(encoded)
 
         assertEquals(settings, decoded)
         assertEquals(false, AppSettings().hasSeenWelcome)
+        assertEquals(false, AppSettings().isLoggedIn)
     }
 
     @Test

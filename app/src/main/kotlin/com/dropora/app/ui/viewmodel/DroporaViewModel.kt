@@ -188,6 +188,42 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun signIn(email: String, displayName: String? = null, rememberMe: Boolean = true) {
+        val current = _uiState.value.settings
+        val normalizedEmail = email.trim().ifEmpty { current.userEmail }
+        val resolvedName = displayName?.trim()?.ifEmpty { null }
+            ?: if (normalizedEmail.equals(current.userEmail, ignoreCase = true)) {
+                current.userName
+            } else {
+                com.dropora.app.data.AuthValidator.displayNameFromEmail(normalizedEmail)
+            }
+        val next = current.copy(
+            userName = resolvedName,
+            userEmail = normalizedEmail,
+            hasSeenWelcome = true,
+            isLoggedIn = true,
+            rememberMe = rememberMe
+        )
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun signInAsGuest() {
+        val current = _uiState.value.settings
+        val next = current.copy(
+            hasSeenWelcome = true,
+            isLoggedIn = true
+        )
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun signOut() {
+        val next = _uiState.value.settings.copy(isLoggedIn = false)
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
     fun updateProfile(
         userName: String,
         userEmail: String,

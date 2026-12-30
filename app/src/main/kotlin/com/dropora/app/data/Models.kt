@@ -114,7 +114,9 @@ data class AppSettings(
     val defaultPickupAddress: String = "42 Lakeview Tech Park, Block B, Chennai",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val notificationsEnabled: Boolean = true,
-    val hasSeenWelcome: Boolean = false
+    val hasSeenWelcome: Boolean = false,
+    val isLoggedIn: Boolean = false,
+    val rememberMe: Boolean = true
 )
 
 enum class DropFilter(val label: String) {
