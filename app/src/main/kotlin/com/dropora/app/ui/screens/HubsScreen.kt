@@ -65,9 +65,9 @@ fun HubsScreen(
     uiState: DroporaUiState,
     onUseAsPickup: (DropHub) -> Unit,
     onUseAsDrop: (DropHub) -> Unit,
+    modifier: Modifier = Modifier,
     onOpenMap: () -> Unit = {},
-    onOpenRoutePlanner: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onOpenRoutePlanner: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
