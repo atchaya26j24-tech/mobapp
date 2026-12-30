@@ -1,5 +1,6 @@
 package com.dropora.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,8 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AddBox
-import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LocalShipping
@@ -59,13 +60,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dropora.app.data.DropItem
 import com.dropora.app.ui.components.DropCard
+import com.dropora.app.ui.components.DroporaBrandMark
 import com.dropora.app.ui.components.EmptyStateView
 import com.dropora.app.ui.components.QuickActionTile
-import com.dropora.app.ui.theme.AmberAccent
-import com.dropora.app.ui.theme.StatusDelivered
+import com.dropora.app.ui.theme.CobaltBlue
+import com.dropora.app.ui.theme.DeepNavy
+import com.dropora.app.ui.theme.RoyalBlue
 import com.dropora.app.ui.theme.StatusInTransit
-import com.dropora.app.ui.theme.TealDark
-import com.dropora.app.ui.theme.TealPrimary
+import com.dropora.app.ui.theme.SunsetOrange
 import com.dropora.app.ui.viewmodel.DroporaUiState
 
 @Composable
@@ -96,12 +98,8 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Dropora",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    DroporaBrandMark()
                     Text(
                         text = "Hey, $firstName 👋",
                         style = MaterialTheme.typography.headlineMedium,
@@ -112,7 +110,7 @@ fun HomeScreen(
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 1.dp,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.size(46.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -126,9 +124,9 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(10.dp)
-                                    .size(8.dp)
+                                    .size(9.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary)
+                                    .background(SunsetOrange)
                             )
                         }
                     }
@@ -168,12 +166,14 @@ fun HomeScreen(
                             .size(38.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
+                            containerColor = SunsetOrange,
+                            contentColor = Color.White,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.ArrowForward,
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = "Track",
                             modifier = Modifier.size(18.dp)
                         )
@@ -224,28 +224,28 @@ fun HomeScreen(
                 QuickActionTile(
                     icon = Icons.Rounded.AddBox,
                     label = "New Drop",
-                    tint = TealPrimary,
+                    tint = SunsetOrange,
                     onClick = onCreateDrop,
                     modifier = Modifier.weight(1f)
                 )
                 QuickActionTile(
                     icon = Icons.Rounded.QrCodeScanner,
                     label = "Track ID",
-                    tint = StatusInTransit,
+                    tint = RoyalBlue,
                     onClick = onOpenDropsTab,
                     modifier = Modifier.weight(1f)
                 )
                 QuickActionTile(
                     icon = Icons.Rounded.Storefront,
                     label = "Hubs",
-                    tint = AmberAccent,
+                    tint = StatusInTransit,
                     onClick = onOpenHubsTab,
                     modifier = Modifier.weight(1f)
                 )
                 QuickActionTile(
                     icon = Icons.Rounded.History,
                     label = "History",
-                    tint = StatusDelivered,
+                    tint = DeepNavy,
                     onClick = onOpenDropsTab,
                     modifier = Modifier.weight(1f)
                 )
@@ -318,7 +318,7 @@ private fun HeroActiveDropCard(
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color(0xFF0F172A), TealDark, TealPrimary)
+                        colors = listOf(DeepNavy, RoyalBlue, CobaltBlue)
                     )
                 )
                 .padding(20.dp)
@@ -330,7 +330,7 @@ private fun HeroActiveDropCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Surface(
-                        color = Color.White.copy(alpha = 0.16f),
+                        color = SunsetOrange,
                         shape = RoundedCornerShape(50)
                     ) {
                         Row(
@@ -355,7 +355,7 @@ private fun HeroActiveDropCard(
                     Text(
                         text = drop.trackingCode,
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = Color.White
                     )
                 }
 
@@ -370,7 +370,7 @@ private fun HeroActiveDropCard(
                     Text(
                         text = "To ${drop.recipientName} · ${drop.dropAddress.substringBefore(",").trim()}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.82f),
+                        color = Color.White.copy(alpha = 0.85f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -383,8 +383,8 @@ private fun HeroActiveDropCard(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(50)),
-                        color = Color(0xFF5EEAD4),
-                        trackColor = Color.White.copy(alpha = 0.22f),
+                        color = SunsetOrange,
+                        trackColor = Color.White.copy(alpha = 0.24f),
                         strokeCap = StrokeCap.Round
                     )
                     Row(
@@ -399,7 +399,7 @@ private fun HeroActiveDropCard(
                         Text(
                             text = "Tap to track →",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF99F6E4)
+                            color = Color(0xFFFED7AA)
                         )
                     }
                 }
@@ -438,7 +438,7 @@ private fun HeroPromoCard(onCreateDrop: () -> Unit) {
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color(0xFF0F172A), TealDark, TealPrimary)
+                        colors = listOf(DeepNavy, RoyalBlue, CobaltBlue)
                     )
                 )
                 .padding(22.dp)
@@ -452,17 +452,17 @@ private fun HeroPromoCard(onCreateDrop: () -> Unit) {
                 Text(
                     text = "All deliveries complete. Ready to send your next package across the city?",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.85f)
+                    color = Color.White.copy(alpha = 0.88f)
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
-                    color = Color.White,
+                    color = SunsetOrange,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = "Schedule a Drop →",
                         style = MaterialTheme.typography.labelLarge,
-                        color = TealDark,
+                        color = Color.White,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     )
                 }
@@ -490,7 +490,7 @@ private fun HeroMiniPill(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color(0xFF99F6E4),
+                tint = Color(0xFFFED7AA),
                 modifier = Modifier.size(15.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))

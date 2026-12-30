@@ -2,48 +2,46 @@ package com.dropora.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand Core
-val TealPrimary = Color(0xFF0D9488)
-val TealDark = Color(0xFF0F766E)
-val TealLight = Color(0xFF5EEAD4)
-val TealContainerLight = Color(0xFFCCFBF1)
-val TealContainerDark = Color(0xFF115E59)
+// Brand Core — Modern Blue, White & Orange
+val RoyalBlue = Color(0xFF1D4ED8)
+val CobaltBlue = Color(0xFF2563EB)
+val DeepNavy = Color(0xFF0B1F4B)
+val SkyBlueLight = Color(0xFF60A5FA)
+val BlueContainerLight = Color(0xFFDBEAFE)
+val BlueContainerDark = Color(0xFF1E3A8A)
 
-val IndigoSecondary = Color(0xFF1E293B)
-val IndigoMuted = Color(0xFF475569)
-val IndigoContainerLight = Color(0xFFE2E8F0)
-val IndigoContainerDark = Color(0xFF1E293B)
+val SunsetOrange = Color(0xFFF97316)
+val BurntOrange = Color(0xFFEA580C)
+val OrangeLight = Color(0xFFFDBA74)
+val OrangeContainerLight = Color(0xFFFFEDD5)
+val OrangeContainerDark = Color(0xFF7C2D12)
 
-val AmberAccent = Color(0xFFD97706)
-val AmberLight = Color(0xFFFBBF24)
-val AmberContainerLight = Color(0xFFFEF3C7)
-val AmberContainerDark = Color(0xFF78350F)
+// Status Colors (harmonized with blue & orange brand)
+val StatusPlaced = Color(0xFF3B82F6)         // Bright Blue
+val StatusPickedUp = Color(0xFF1D4ED8)       // Royal Blue
+val StatusInTransit = Color(0xFF0284C7)      // Electric Sky Blue
+val StatusOutForDelivery = Color(0xFFF97316) // Sunset Orange
+val StatusDelivered = Color(0xFF059669)      // Crisp Emerald
+val StatusCancelled = Color(0xFFDC2626)      // Clear Red
 
-// Status Colors
-val StatusPlaced = Color(0xFF6366F1)
-val StatusPickedUp = Color(0xFF8B5CF6)
-val StatusInTransit = Color(0xFF0284C7)
-val StatusOutForDelivery = Color(0xFFD97706)
-val StatusDelivered = Color(0xFF059669)
-val StatusCancelled = Color(0xFFDC2626)
+// Light Neutrals (Crisp White & Cool Ice Surface)
+val PureWhite = Color(0xFFFFFFFF)
+val LightBackground = Color(0xFFF5F8FC)
+val LightSurface = PureWhite
+val LightSurfaceVariant = Color(0xFFEDF2F9)
+val LightOutline = Color(0xFFCBD5E8)
+val LightOutlineVariant = Color(0xFFE2E8F4)
+val LightOnBackground = Color(0xFF0F1D3A)
+val LightOnSurfaceVariant = Color(0xFF52627E)
 
-// Light Neutrals
-val LightBackground = Color(0xFFF4F7F9)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFEAF0F4)
-val LightOutline = Color(0xFFCBD5E1)
-val LightOutlineVariant = Color(0xFFE2E8F0)
-val LightOnBackground = Color(0xFF0F172A)
-val LightOnSurfaceVariant = Color(0xFF475569)
-
-// Dark Neutrals
-val DarkBackground = Color(0xFF0B1220)
-val DarkSurface = Color(0xFF131C2E)
-val DarkSurfaceVariant = Color(0xFF1E293B)
-val DarkOutline = Color(0xFF334155)
-val DarkOutlineVariant = Color(0xFF1F2D45)
-val DarkOnBackground = Color(0xFFF1F5F9)
-val DarkOnSurfaceVariant = Color(0xFF94A3B8)
+// Dark Neutrals (Deep Navy)
+val DarkBackground = Color(0xFF071226)
+val DarkSurface = Color(0xFF0F1E3A)
+val DarkSurfaceVariant = Color(0xFF172B4F)
+val DarkOutline = Color(0xFF28416E)
+val DarkOutlineVariant = Color(0xFF1B3057)
+val DarkOnBackground = Color(0xFFF1F5FD)
+val DarkOnSurfaceVariant = Color(0xFF9EB0CC)
 
 // Error
 val ErrorLight = Color(0xFFDC2626)

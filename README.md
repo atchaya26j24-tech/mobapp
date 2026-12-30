@@ -2,6 +2,14 @@
 
 A modern Android parcel drop and live delivery tracker built with **Kotlin**, **Jetpack Compose**, and **Material 3**.
 
+## Design System
+
+Dropora uses a modern **Blue, White & Orange** Material 3 palette:
+- **Primary**: Royal Blue (`#1D4ED8`), Cobalt (`#2563EB`), Deep Navy (`#0B1F4B`)
+- **Surfaces**: Crisp Pure White (`#FFFFFF`) cards on a cool Ice canvas (`#F5F8FC`)
+- **Accent / CTAs**: Sunset Orange (`#F97316`) for FAB, primary action buttons, live alerts, price badges, and active tracking progress
+- **Dark Mode**: Deep Navy surfaces (`#071226` / `#0F1E3A`) with Sky Blue (`#60A5FA`) and Orange (`#FDBA74`) accents
+
 ## Features
 
 - **Home Dashboard**: Greeting header, quick Track-by-ID lookup, hero active delivery card with animated progress bar, quick actions, and recent drops feed.

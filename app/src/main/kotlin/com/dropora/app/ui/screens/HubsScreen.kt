@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -43,12 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dropora.app.data.DropHub
 import com.dropora.app.ui.theme.StatusCancelled
 import com.dropora.app.ui.theme.StatusDelivered
+import com.dropora.app.ui.theme.SunsetOrange
 import com.dropora.app.ui.viewmodel.DroporaUiState
 import java.util.Locale
 
@@ -289,7 +292,8 @@ private fun HubCard(
                 OutlinedButton(
                     onClick = onUseAsPickup,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
                 ) {
                     Text("Set Pickup")
                 }
@@ -297,7 +301,11 @@ private fun HubCard(
                     onClick = onUseAsDrop,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    enabled = hub.isOpenNow
+                    enabled = hub.isOpenNow,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SunsetOrange,
+                        contentColor = Color.White
+                    )
                 ) {
                     Text("Set Drop")
                 }

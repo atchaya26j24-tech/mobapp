@@ -18,14 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -50,12 +50,17 @@ import com.dropora.app.data.DropItem
 import com.dropora.app.data.DropStatus
 import com.dropora.app.data.FareCalculator
 import com.dropora.app.data.TrackingEvent
+import com.dropora.app.ui.theme.BurntOrange
+import com.dropora.app.ui.theme.CobaltBlue
+import com.dropora.app.ui.theme.OrangeContainerLight
+import com.dropora.app.ui.theme.RoyalBlue
 import com.dropora.app.ui.theme.StatusCancelled
 import com.dropora.app.ui.theme.StatusDelivered
 import com.dropora.app.ui.theme.StatusInTransit
 import com.dropora.app.ui.theme.StatusOutForDelivery
 import com.dropora.app.ui.theme.StatusPickedUp
 import com.dropora.app.ui.theme.StatusPlaced
+import com.dropora.app.ui.theme.SunsetOrange
 
 fun statusColor(status: DropStatus): Color = when (status) {
     DropStatus.PLACED -> StatusPlaced
@@ -67,12 +72,50 @@ fun statusColor(status: DropStatus): Color = when (status) {
 }
 
 fun statusIcon(status: DropStatus): ImageVector = when (status) {
-    DropStatus.PLACED -> Icons.Rounded.ReceiptLong
+    DropStatus.PLACED -> Icons.AutoMirrored.Rounded.ReceiptLong
     DropStatus.PICKED_UP -> Icons.Rounded.Inventory2
     DropStatus.IN_TRANSIT -> Icons.Rounded.LocalShipping
     DropStatus.OUT_FOR_DELIVERY -> Icons.Rounded.MyLocation
     DropStatus.DELIVERED -> Icons.Rounded.CheckCircle
     DropStatus.CANCELLED -> Icons.Rounded.Cancel
+}
+
+@Composable
+fun DroporaBrandMark(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Surface(
+            color = RoyalBlue,
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.size(30.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.LocalShipping,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(17.dp)
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "Drop",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = "ora",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = SunsetOrange
+            )
+        }
+    }
 }
 
 @Composable
@@ -195,10 +238,10 @@ fun DropCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.LocationOn,
+                    imageVector = Icons.Rounded.MyLocation,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
+                    tint = CobaltBlue,
+                    modifier = Modifier.size(15.dp)
                 )
                 Text(
                     text = drop.pickupAddress.substringBefore(",").trim(),
@@ -209,10 +252,16 @@ fun DropCard(
                     modifier = Modifier.weight(1f, fill = false)
                 )
                 Icon(
-                    imageVector = Icons.Rounded.ArrowForward,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(14.dp)
+                )
+                Icon(
+                    imageVector = Icons.Rounded.LocationOn,
+                    contentDescription = null,
+                    tint = SunsetOrange,
+                    modifier = Modifier.size(15.dp)
                 )
                 Text(
                     text = drop.dropAddress.substringBefore(",").trim(),
@@ -253,11 +302,17 @@ fun DropCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    text = FareCalculator.formatCurrency(drop.fareUsd),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Surface(
+                    color = OrangeContainerLight,
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text(
+                        text = FareCalculator.formatCurrency(drop.fareUsd),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = BurntOrange,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             }
         }
     }

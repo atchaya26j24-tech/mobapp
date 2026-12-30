@@ -50,15 +50,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dropora.app.data.FareCalculator
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.ui.components.StatCard
-import com.dropora.app.ui.theme.AmberAccent
+import com.dropora.app.ui.theme.CobaltBlue
+import com.dropora.app.ui.theme.DeepNavy
+import com.dropora.app.ui.theme.RoyalBlue
 import com.dropora.app.ui.theme.StatusDelivered
 import com.dropora.app.ui.theme.StatusInTransit
-import com.dropora.app.ui.theme.TealPrimary
+import com.dropora.app.ui.theme.SunsetOrange
 import com.dropora.app.ui.viewmodel.DroporaUiState
 
 @Composable
@@ -94,16 +98,22 @@ fun ProfileScreen(
             )
         }
 
-        // User Header Card
+        // User Header Card (Blue gradient hero with white text & orange accent)
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(DeepNavy, RoyalBlue, CobaltBlue)
+                            )
+                        )
+                        .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
@@ -114,13 +124,13 @@ fun ProfileScreen(
                             modifier = Modifier
                                 .size(58.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                .background(SunsetOrange),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = initials,
                                 style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = Color.White,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -128,44 +138,50 @@ fun ProfileScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = settings.userName,
-                                style = MaterialTheme.typography.titleLarge
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White
                             )
                             Text(
                                 text = settings.userEmail,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = Color.White.copy(alpha = 0.85f)
                             )
                         }
-                        IconButton(onClick = { showEditDialog = true }) {
-                            Icon(
-                                imageVector = Icons.Rounded.Edit,
-                                contentDescription = "Edit profile",
-                                tint = MaterialTheme.colorScheme.primary
-                            )
+                        Surface(
+                            color = Color.White.copy(alpha = 0.16f),
+                            shape = CircleShape
+                        ) {
+                            IconButton(onClick = { showEditDialog = true }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Edit,
+                                    contentDescription = "Edit profile",
+                                    tint = Color.White
+                                )
+                            }
                         }
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.Phone,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = Color(0xFFFED7AA),
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = settings.userPhone,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color.White.copy(alpha = 0.92f)
                         )
                     }
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(
                             imageVector = Icons.Rounded.LocationOn,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = Color(0xFFFED7AA),
                             modifier = Modifier
                                 .padding(top = 1.dp)
                                 .size(16.dp)
@@ -174,7 +190,7 @@ fun ProfileScreen(
                         Text(
                             text = settings.defaultPickupAddress,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color.White.copy(alpha = 0.92f)
                         )
                     }
                 }
@@ -192,14 +208,14 @@ fun ProfileScreen(
                         value = uiState.drops.size.toString(),
                         label = "Total Drops",
                         icon = Icons.Rounded.Inventory2,
-                        tint = TealPrimary,
+                        tint = RoyalBlue,
                         modifier = Modifier.weight(1f)
                     )
                     StatCard(
                         value = uiState.activeDrops.size.toString(),
                         label = "Active",
                         icon = Icons.Rounded.LocalShipping,
-                        tint = StatusInTransit,
+                        tint = SunsetOrange,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -218,7 +234,7 @@ fun ProfileScreen(
                         value = FareCalculator.formatCurrency(uiState.totalSpent),
                         label = "Total Spend",
                         icon = Icons.Rounded.AttachMoney,
-                        tint = AmberAccent,
+                        tint = StatusInTransit,
                         modifier = Modifier.weight(1f)
                     )
                 }

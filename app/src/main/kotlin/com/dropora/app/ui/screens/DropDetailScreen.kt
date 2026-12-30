@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +67,7 @@ import com.dropora.app.ui.components.DeliveryProgressBar
 import com.dropora.app.ui.components.EmptyStateView
 import com.dropora.app.ui.components.StatusBadge
 import com.dropora.app.ui.components.TrackingTimeline
+import com.dropora.app.ui.theme.SunsetOrange
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,7 +107,7 @@ fun DropDetailScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
@@ -120,7 +122,7 @@ fun DropDetailScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         }
@@ -204,7 +206,11 @@ fun DropDetailScreen(
                             Button(
                                 onClick = { onAdvanceStatus(drop.id) },
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp)
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = SunsetOrange,
+                                    contentColor = Color.White
+                                )
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.FastForward,
@@ -231,7 +237,8 @@ fun DropDetailScreen(
                     DetailInfoRow(
                         icon = Icons.Rounded.LocationOn,
                         label = "Drop-off",
-                        value = drop.dropAddress
+                        value = drop.dropAddress,
+                        iconTint = SunsetOrange
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     DetailInfoRow(
@@ -404,7 +411,8 @@ private fun DetailCard(
 private fun DetailInfoRow(
     icon: ImageVector,
     label: String,
-    value: String
+    value: String,
+    iconTint: Color = MaterialTheme.colorScheme.primary
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -414,7 +422,7 @@ private fun DetailInfoRow(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = iconTint,
             modifier = Modifier
                 .padding(top = 2.dp)
                 .size(18.dp)
