@@ -121,8 +121,8 @@ fun ReliefRequestScreen(
         itemsNeeded: String,
         notes: String
     ) -> ReliefRequest,
-    onOpenSafetyGuides: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenSafetyGuides: () -> Unit = {}
 ) {
     var requesterName by rememberSaveable { mutableStateOf(uiState.settings.userName) }
     var contactPhone by rememberSaveable { mutableStateOf(uiState.settings.userPhone) }
