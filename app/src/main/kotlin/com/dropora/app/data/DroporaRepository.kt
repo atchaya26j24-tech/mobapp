@@ -44,6 +44,9 @@ class DroporaRepository(context: Context) {
     private val _routeStops = MutableStateFlow(loadRouteStops())
     val routeStops: StateFlow<List<RouteStop>> = _routeStops.asStateFlow()
 
+    private val _personalContacts = MutableStateFlow(loadPersonalContacts())
+    val personalContacts: StateFlow<List<EmergencyContact>> = _personalContacts.asStateFlow()
+
     val volunteerRoster: List<String>
         get() = _volunteers.value.map { it.name }
 
@@ -569,6 +572,27 @@ class DroporaRepository(context: Context) {
         return (before - after).coerceAtLeast(0.0)
     }
 
+    fun addPersonalContact(name: String, number: String, relationship: String): EmergencyContact {
+        val created = EmergencyContact(
+            id = UUID.randomUUID().toString(),
+            name = name.trim(),
+            number = number.trim(),
+            category = relationship.trim().ifEmpty { "Family" },
+            description = "Personal emergency contact",
+            isPersonal = true
+        )
+        val updated = listOf(created) + _personalContacts.value
+        _personalContacts.value = updated
+        persistPersonalContacts(updated)
+        return created
+    }
+
+    fun deletePersonalContact(contactId: String) {
+        val updated = _personalContacts.value.filterNot { it.id == contactId }
+        _personalContacts.value = updated
+        persistPersonalContacts(updated)
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null
@@ -747,6 +771,19 @@ class DroporaRepository(context: Context) {
         }
     }
 
+    private fun loadPersonalContacts(): List<EmergencyContact> {
+        val raw = prefs.getString(KEY_PERSONAL_CONTACTS, null) ?: return emptyList()
+        return runCatching { json.decodeFromString<List<EmergencyContact>>(raw) }
+            .getOrElse { emptyList() }
+    }
+
+    private fun persistPersonalContacts(contacts: List<EmergencyContact>) {
+        runCatching {
+            val encoded = json.encodeToString(contacts)
+            prefs.edit().putString(KEY_PERSONAL_CONTACTS, encoded).apply()
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "dropora_prefs"
         private const val KEY_DROPS = "drops_json"
@@ -757,5 +794,6 @@ class DroporaRepository(context: Context) {
         private const val KEY_VOLUNTEERS = "volunteers_json"
         private const val KEY_ALLOCATIONS = "material_allocations_json"
         private const val KEY_ROUTE_STOPS = "route_stops_json"
+        private const val KEY_PERSONAL_CONTACTS = "personal_contacts_json"
     }
 }

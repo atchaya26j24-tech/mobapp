@@ -57,6 +57,7 @@ import com.dropora.app.ui.screens.ReliefRequestScreen
 import com.dropora.app.ui.screens.ReliefResourceScreen
 import com.dropora.app.ui.screens.ReliefRouteSheetScreen
 import com.dropora.app.ui.screens.RoutePlannerScreen
+import com.dropora.app.ui.screens.SafetyGuidesScreen
 import com.dropora.app.ui.screens.VolunteerManagementScreen
 import com.dropora.app.ui.screens.VolunteerScreen
 import com.dropora.app.ui.viewmodel.DroporaViewModel
@@ -79,6 +80,7 @@ private object Routes {
     const val ROUTE_PLANNER = "route_planner"
     const val ROUTE_SHEET = "route_sheet"
     const val LIVE_TRACK = "live_track/{dropId}"
+    const val SAFETY_GUIDES = "safety_guides"
 
     fun detail(dropId: String) = "detail/$dropId"
     fun liveTrack(dropId: String) = "live_track/$dropId"
@@ -206,6 +208,7 @@ fun DroporaApp(
                             onOpenHubsTab = { navigateToTab(Routes.HUBS) },
                             onOpenReliefRequest = { navController.navigate(Routes.RELIEF) },
                             onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
+                            onOpenSafetyGuides = { navController.navigate(Routes.SAFETY_GUIDES) },
                             onTrackLookup = { code ->
                                 val found = viewModel.findByTrackingCode(code)
                                 if (found != null) {
@@ -415,7 +418,24 @@ fun DroporaApp(
                             )
                             showMessage("Relief request ${created.requestCode} submitted!")
                             created
-                        }
+                        },
+                        onOpenSafetyGuides = { navController.navigate(Routes.SAFETY_GUIDES) }
+                    )
+                }
+
+                composable(Routes.SAFETY_GUIDES) {
+                    SafetyGuidesScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onAddPersonalContact = { name, number, rel ->
+                            viewModel.addPersonalContact(name, number, rel)
+                            showMessage("Saved $name to emergency contacts")
+                        },
+                        onDeletePersonalContact = { id ->
+                            viewModel.deletePersonalContact(id)
+                            showMessage("Emergency contact removed")
+                        },
+                        onShowMessage = ::showMessage
                     )
                 }
 

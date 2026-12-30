@@ -57,6 +57,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -120,6 +121,7 @@ fun ReliefRequestScreen(
         itemsNeeded: String,
         notes: String
     ) -> ReliefRequest,
+    onOpenSafetyGuides: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var requesterName by rememberSaveable { mutableStateOf(uiState.settings.userName) }
@@ -181,6 +183,16 @@ fun ReliefRequestScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back"
+                        )
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onOpenSafetyGuides) {
+                        Text(
+                            text = "Safety & SOS",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = SunsetOrange,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 },

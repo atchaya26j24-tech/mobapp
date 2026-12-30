@@ -11,6 +11,7 @@ import com.dropora.app.data.DropItem
 import com.dropora.app.data.DropSort
 import com.dropora.app.data.DropStatus
 import com.dropora.app.data.DroporaRepository
+import com.dropora.app.data.EmergencyContact
 import com.dropora.app.data.MaterialAllocation
 import com.dropora.app.data.PackageSize
 import com.dropora.app.data.ReliefCategory
@@ -43,6 +44,7 @@ data class DroporaUiState(
     val volunteerRoster: List<String> = emptyList(),
     val allocations: List<MaterialAllocation> = emptyList(),
     val routeStops: List<RouteStop> = emptyList(),
+    val personalContacts: List<EmergencyContact> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val searchQuery: String = "",
     val selectedFilter: DropFilter = DropFilter.ALL,
@@ -136,6 +138,7 @@ class DroporaViewModel(
             volunteerRoster = repository.volunteerRoster,
             allocations = repository.allocations.value,
             routeStops = repository.routeStops.value,
+            personalContacts = repository.personalContacts.value,
             settings = repository.settings.value
         )
     )
@@ -502,6 +505,17 @@ class DroporaViewModel(
         return savedKm
     }
 
+    fun addPersonalContact(name: String, number: String, relationship: String): EmergencyContact {
+        val created = repository.addPersonalContact(name, number, relationship)
+        syncFromRepository()
+        return created
+    }
+
+    fun deletePersonalContact(contactId: String) {
+        repository.deletePersonalContact(contactId)
+        syncFromRepository()
+    }
+
     fun resetPassword(email: String, newPassword: String) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }
@@ -560,6 +574,7 @@ class DroporaViewModel(
                 volunteerRoster = repository.volunteerRoster,
                 allocations = repository.allocations.value,
                 routeStops = repository.routeStops.value,
+                personalContacts = repository.personalContacts.value,
                 settings = repository.settings.value
             )
         }

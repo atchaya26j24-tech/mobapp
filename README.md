@@ -35,6 +35,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **Multi-Stop Route Planning**: Nearest-neighbor route optimizer (`RouteOptimizer`) with live route preview map (`GoogleMap` with markers & polyline when `MAPS_API_KEY` is configured, interactive vector route preview otherwise), leg distances & ETA summary, stop reordering (up/down), completion check-offs, Add Stop dialog (from Dropora hubs or custom), multi-waypoint Google Maps navigation handoff, and local JSON persistence.
 - **Smart Relief Delivery Route Sheet & PDF Export**: Branded A4 PDF generator (`PdfDocument`) with **Download PDF** (`MediaStore.Downloads/Dropora` on Android 10+) and **Share PDF** (`FileProvider`), plus copy/share plain-text manifest (`SHT-YYYYMMDD`), interactive **Cargo Load Checklist**, stop-by-stop check-offs with **Call** & **Navigate**, dispatch notes, and coordinator sign-off verification.
 - **Live Delivery Status Tracking**: Real-time animated delivery tracking screen (`LIVE` pulsing beacon, moving courier marker on `GoogleMap` or animated vector live map fallback, live ETA/distance/speed telemetry strip, **Pause / Resume Live** simulation auto-advancing parcel milestones, courier **Call** & **Directions** buttons, and timestamped timeline) launched directly via **Track Live** inside Drop Details.
+- **Disaster Safety Guides & Emergency Contacts**: Offline-ready **Before / During / After** guides for 6 emergencies (`Flood`, `Cyclone`, `Earthquake`, `Fire`, `Heatwave`, `Medical`), interactive **Emergency Go-Bag Checklist**, urgent **Call 112** & **Share SOS Location** banner, official 24/7 helplines (`112`, `108`, `101`, `100`, `1070`, `1077`, `1098`, Dropora Relief Desk), and persisted **Personal Emergency Contacts**.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
@@ -60,6 +61,7 @@ app/src/main/kotlin/com/dropora/app/
 │   ├── RouteSheetFormatter.kt # Printable/shareable delivery manifest text builder
 │   ├── RouteSheetPdfGenerator.kt # A4 PDF renderer, Downloads saver & FileProvider sharer
 │   ├── LiveTrackingEngine.kt # Courier GPS interpolation, ETA telemetry & milestone engine
+│   ├── SafetyData.kt         # Offline disaster safety guides, go-bag & emergency helplines
 │   ├── FareCalculator.kt     # Fare breakdown, tracking code generator, event templates
 │   ├── SampleData.kt         # Pre-seeded demo shipments and smart locker hubs
 │   └── DroporaRepository.kt  # StateFlow + SharedPreferences JSON persistence
@@ -91,7 +93,8 @@ app/src/main/kotlin/com/dropora/app/
     │   ├── DropMapScreen.kt
     │   ├── RoutePlannerScreen.kt
     │   ├── ReliefRouteSheetScreen.kt
-    │   └── LiveTrackingScreen.kt
+    │   ├── LiveTrackingScreen.kt
+    │   └── SafetyGuidesScreen.kt
     ├── theme/
     │   ├── Color.kt
     │   ├── Theme.kt
