@@ -99,6 +99,7 @@ fun ReliefResourceScreen(
         hubName: String
     ) -> ReliefResource,
     onDeleteResource: (String) -> Unit,
+    onOpenAllocations: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -146,6 +147,16 @@ fun ReliefResourceScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back"
+                        )
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onOpenAllocations) {
+                        Text(
+                            text = "Allocate",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = SunsetOrange,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 },

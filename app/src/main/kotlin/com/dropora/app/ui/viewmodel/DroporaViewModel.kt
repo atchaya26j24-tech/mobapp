@@ -2,6 +2,7 @@ package com.dropora.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.dropora.app.data.AllocationStatus
 import com.dropora.app.data.AppSettings
 import com.dropora.app.data.DeliverySpeed
 import com.dropora.app.data.DropFilter
@@ -10,6 +11,7 @@ import com.dropora.app.data.DropItem
 import com.dropora.app.data.DropSort
 import com.dropora.app.data.DropStatus
 import com.dropora.app.data.DroporaRepository
+import com.dropora.app.data.MaterialAllocation
 import com.dropora.app.data.PackageSize
 import com.dropora.app.data.ReliefCategory
 import com.dropora.app.data.ReliefRequest
@@ -37,6 +39,7 @@ data class DroporaUiState(
     val reliefResources: List<ReliefResource> = emptyList(),
     val volunteers: List<VolunteerProfile> = emptyList(),
     val volunteerRoster: List<String> = emptyList(),
+    val allocations: List<MaterialAllocation> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val searchQuery: String = "",
     val selectedFilter: DropFilter = DropFilter.ALL,
@@ -77,6 +80,12 @@ data class DroporaUiState(
 
     val totalResourceUnits: Int
         get() = reliefResources.sumOf { it.quantity }
+
+    val totalAllocatedUnits: Int
+        get() = allocations.sumOf { it.quantity }
+
+    val activeAllocationsCount: Int
+        get() = allocations.count { it.status != AllocationStatus.DELIVERED }
 
     val filteredDrops: List<DropItem>
         get() {
@@ -122,6 +131,7 @@ class DroporaViewModel(
             reliefResources = repository.reliefResources.value,
             volunteers = repository.volunteers.value,
             volunteerRoster = repository.volunteerRoster,
+            allocations = repository.allocations.value,
             settings = repository.settings.value
         )
     )
@@ -432,6 +442,29 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun allocateMaterial(
+        requestId: String,
+        resourceId: String,
+        quantity: Int,
+        volunteerName: String?
+    ): Result<MaterialAllocation> {
+        val result = repository.allocateMaterial(requestId, resourceId, quantity, volunteerName)
+        syncFromRepository()
+        return result
+    }
+
+    fun advanceAllocationStatus(allocationId: String): MaterialAllocation? {
+        val updated = repository.advanceAllocationStatus(allocationId)
+        syncFromRepository()
+        return updated
+    }
+
+    fun deleteAllocation(allocationId: String): Boolean {
+        val refunded = repository.deleteAllocation(allocationId)
+        syncFromRepository()
+        return refunded
+    }
+
     fun resetPassword(email: String, newPassword: String) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }
@@ -488,6 +521,7 @@ class DroporaViewModel(
                 reliefResources = repository.reliefResources.value,
                 volunteers = repository.volunteers.value,
                 volunteerRoster = repository.volunteerRoster,
+                allocations = repository.allocations.value,
                 settings = repository.settings.value
             )
         }

@@ -1,7 +1,9 @@
 package com.dropora.app
 
+import com.dropora.app.data.AllocationStatus
 import com.dropora.app.data.AppSettings
 import com.dropora.app.data.DropItem
+import com.dropora.app.data.MaterialAllocation
 import com.dropora.app.data.ReliefRequest
 import com.dropora.app.data.ReliefResource
 import com.dropora.app.data.ReliefStatus
@@ -111,5 +113,18 @@ class DroporaModelsTest {
         assertEquals(initial.first().name, decoded.first().name)
         assertTrue(decoded.any { it.status == VolunteerStatus.ON_DELIVERY })
         assertTrue(decoded.any { it.status == VolunteerStatus.ACTIVE })
+    }
+
+    @Test
+    fun allocations_roundTripAndProgressStatuses() {
+        val initial = SampleData.initialAllocations(nowMillis = 1_700_000_000_000L)
+        val encoded = json.encodeToString(initial)
+        val decoded = json.decodeFromString<List<MaterialAllocation>>(encoded)
+
+        assertEquals(initial.size, decoded.size)
+        assertEquals(initial.first().allocationCode, decoded.first().allocationCode)
+        assertEquals(AllocationStatus.DISPATCHED, AllocationStatus.ALLOCATED.nextStatus())
+        assertEquals(AllocationStatus.DELIVERED, AllocationStatus.DISPATCHED.nextStatus())
+        assertEquals(null, AllocationStatus.DELIVERED.nextStatus())
     }
 }

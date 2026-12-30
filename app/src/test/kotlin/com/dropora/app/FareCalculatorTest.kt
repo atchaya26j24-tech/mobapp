@@ -62,6 +62,12 @@ class FareCalculatorTest {
     }
 
     @Test
+    fun generateAllocationCode_matchesAllocationFormat() {
+        val code = FareCalculator.generateAllocationCode(Random(11))
+        assertTrue("Expected ALC-XXXXXX format, got $code", code.matches(Regex("^ALC-[A-Z2-9]{6}$")))
+    }
+
+    @Test
     fun dropStatus_progressesInExpectedOrder() {
         assertEquals(DropStatus.PICKED_UP, DropStatus.PLACED.nextStatus())
         assertEquals(DropStatus.IN_TRANSIT, DropStatus.PICKED_UP.nextStatus())

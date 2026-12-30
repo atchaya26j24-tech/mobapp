@@ -476,4 +476,42 @@ object SampleData {
             isVerified = false
         )
     )
+
+    fun initialAllocations(nowMillis: Long = System.currentTimeMillis()): List<MaterialAllocation> {
+        val hour = 3_600_000L
+        return listOf(
+            MaterialAllocation(
+                id = "alc-1",
+                allocationCode = "ALC-29K4W7",
+                requestId = "rlf-1",
+                requestCode = "RLF-42H9K1",
+                requesterName = "Lakshmi Narayanan",
+                resourceId = "res-1",
+                resourceName = "Drinking Water Cans (20L)",
+                category = ReliefCategory.WATER,
+                quantity = 6,
+                unit = "cans",
+                hubName = "T. Nagar Hub",
+                assignedVolunteer = "Arjun Nair",
+                status = AllocationStatus.DISPATCHED,
+                allocatedAtMillis = nowMillis - hour
+            ),
+            MaterialAllocation(
+                id = "alc-2",
+                allocationCode = "ALC-63M8R2",
+                requestId = "rlf-2",
+                requestCode = "RLF-78M3P5",
+                requesterName = "Vikram Sethi",
+                resourceId = "res-3",
+                resourceName = "Emergency First-Aid Kits",
+                category = ReliefCategory.MEDICAL,
+                quantity = 2,
+                unit = "boxes",
+                hubName = "Adyar Locker Pod",
+                assignedVolunteer = "Priya S.",
+                status = AllocationStatus.ALLOCATED,
+                allocatedAtMillis = nowMillis - 3 * hour
+            )
+        )
+    }
 }

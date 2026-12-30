@@ -254,3 +254,34 @@ data class VolunteerProfile(
     val completedDrops: Int = 0,
     val isVerified: Boolean = true
 )
+
+@Serializable
+enum class AllocationStatus(val label: String) {
+    ALLOCATED("Allocated"),
+    DISPATCHED("Dispatched"),
+    DELIVERED("Delivered");
+
+    fun nextStatus(): AllocationStatus? = when (this) {
+        ALLOCATED -> DISPATCHED
+        DISPATCHED -> DELIVERED
+        DELIVERED -> null
+    }
+}
+
+@Serializable
+data class MaterialAllocation(
+    val id: String,
+    val allocationCode: String,
+    val requestId: String,
+    val requestCode: String,
+    val requesterName: String,
+    val resourceId: String,
+    val resourceName: String,
+    val category: ReliefCategory,
+    val quantity: Int,
+    val unit: String,
+    val hubName: String,
+    val assignedVolunteer: String? = null,
+    val status: AllocationStatus = AllocationStatus.ALLOCATED,
+    val allocatedAtMillis: Long
+)

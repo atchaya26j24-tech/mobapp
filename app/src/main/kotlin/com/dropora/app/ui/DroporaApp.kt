@@ -48,6 +48,7 @@ import com.dropora.app.ui.screens.DropsScreen
 import com.dropora.app.ui.screens.EditProfileScreen
 import com.dropora.app.ui.screens.HomeScreen
 import com.dropora.app.ui.screens.HubsScreen
+import com.dropora.app.ui.screens.MaterialAllocationScreen
 import com.dropora.app.ui.screens.ProfileScreen
 import com.dropora.app.ui.screens.ReliefManagementScreen
 import com.dropora.app.ui.screens.ReliefRequestScreen
@@ -69,6 +70,7 @@ private object Routes {
     const val RELIEF_MANAGE = "relief_manage"
     const val RELIEF_RESOURCES = "relief_resources"
     const val VOLUNTEER_MANAGE = "volunteer_manage"
+    const val ALLOCATIONS = "allocations"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -255,6 +257,7 @@ fun DroporaApp(
                             onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
                             onOpenReliefResources = { navController.navigate(Routes.RELIEF_RESOURCES) },
                             onOpenVolunteerManagement = { navController.navigate(Routes.VOLUNTEER_MANAGE) },
+                            onOpenAllocations = { navController.navigate(Routes.ALLOCATIONS) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -381,7 +384,8 @@ fun DroporaApp(
                         onDeleteRequest = { id ->
                             viewModel.deleteReliefRequest(id)
                             showMessage("Relief request removed")
-                        }
+                        },
+                        onOpenAllocations = { navController.navigate(Routes.ALLOCATIONS) }
                     )
                 }
 
@@ -408,7 +412,8 @@ fun DroporaApp(
                         onDeleteResource = { id ->
                             viewModel.deleteReliefResource(id)
                             showMessage("Resource removed from inventory")
-                        }
+                        },
+                        onOpenAllocations = { navController.navigate(Routes.ALLOCATIONS) }
                     )
                 }
 
@@ -432,6 +437,33 @@ fun DroporaApp(
                         onDeleteVolunteer = { id ->
                             viewModel.deleteVolunteer(id)
                             showMessage("Volunteer removed from roster")
+                        }
+                    )
+                }
+
+                composable(Routes.ALLOCATIONS) {
+                    MaterialAllocationScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onAllocate = { reqId, resId, qty, vol ->
+                            val result = viewModel.allocateMaterial(reqId, resId, qty, vol)
+                            result.onSuccess { alc ->
+                                showMessage("Allocated ${alc.quantity} ${alc.unit} (${alc.allocationCode})")
+                            }
+                            result
+                        },
+                        onAdvanceStatus = { id ->
+                            val updated = viewModel.advanceAllocationStatus(id)
+                            if (updated != null) {
+                                showMessage("${updated.allocationCode} → ${updated.status.label}")
+                            }
+                        },
+                        onDeleteAllocation = { id ->
+                            val refunded = viewModel.deleteAllocation(id)
+                            showMessage(
+                                if (refunded) "Allocation removed & stock restored"
+                                else "Allocation removed"
+                            )
                         }
                     )
                 }

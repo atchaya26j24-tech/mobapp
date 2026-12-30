@@ -38,6 +38,9 @@ class DroporaRepository(context: Context) {
     private val _volunteers = MutableStateFlow(loadVolunteers())
     val volunteers: StateFlow<List<VolunteerProfile>> = _volunteers.asStateFlow()
 
+    private val _allocations = MutableStateFlow(loadAllocations())
+    val allocations: StateFlow<List<MaterialAllocation>> = _allocations.asStateFlow()
+
     val volunteerRoster: List<String>
         get() = _volunteers.value.map { it.name }
 
@@ -374,6 +377,135 @@ class DroporaRepository(context: Context) {
         persistVolunteers(updated)
     }
 
+    fun allocateMaterial(
+        requestId: String,
+        resourceId: String,
+        quantity: Int,
+        volunteerName: String?
+    ): Result<MaterialAllocation> {
+        val request = _reliefRequests.value.firstOrNull { it.id == requestId }
+            ?: return Result.failure(IllegalArgumentException("Relief request not found"))
+        val resource = _reliefResources.value.firstOrNull { it.id == resourceId }
+            ?: return Result.failure(IllegalArgumentException("Resource not found"))
+        if (quantity <= 0) {
+            return Result.failure(IllegalArgumentException("Quantity must be greater than zero"))
+        }
+        if (quantity > resource.quantity) {
+            return Result.failure(
+                IllegalArgumentException("Only ${resource.quantity} ${resource.unit} available in stock")
+            )
+        }
+
+        // 1. Deduct stock from inventory
+        val updatedResources = _reliefResources.value.map { res ->
+            if (res.id == resourceId) {
+                res.copy(
+                    quantity = (res.quantity - quantity).coerceAtLeast(0),
+                    lastUpdatedLabel = "Allocated just now"
+                )
+            } else {
+                res
+            }
+        }
+        _reliefResources.value = updatedResources
+        persistReliefResources(updatedResources)
+
+        // 2. Link volunteer & advance request status if still Submitted/Reviewed
+        val updatedRequests = _reliefRequests.value.map { req ->
+            if (req.id == requestId) {
+                val nextStatus = if (req.status == ReliefStatus.SUBMITTED || req.status == ReliefStatus.REVIEWED) {
+                    ReliefStatus.ASSIGNED
+                } else {
+                    req.status
+                }
+                req.copy(
+                    status = nextStatus,
+                    assignedVolunteer = volunteerName ?: req.assignedVolunteer
+                )
+            } else {
+                req
+            }
+        }
+        _reliefRequests.value = updatedRequests
+        persistReliefRequests(updatedRequests)
+
+        // 3. Create allocation record
+        val existingCodes = _allocations.value.map { it.allocationCode }.toSet()
+        var code = FareCalculator.generateAllocationCode()
+        while (code in existingCodes) {
+            code = FareCalculator.generateAllocationCode()
+        }
+        val created = MaterialAllocation(
+            id = UUID.randomUUID().toString(),
+            allocationCode = code,
+            requestId = request.id,
+            requestCode = request.requestCode,
+            requesterName = request.requesterName,
+            resourceId = resource.id,
+            resourceName = resource.name,
+            category = resource.category,
+            quantity = quantity,
+            unit = resource.unit,
+            hubName = resource.hubName,
+            assignedVolunteer = volunteerName,
+            status = AllocationStatus.ALLOCATED,
+            allocatedAtMillis = System.currentTimeMillis()
+        )
+        val updatedAllocations = listOf(created) + _allocations.value
+        _allocations.value = updatedAllocations
+        persistAllocations(updatedAllocations)
+        return Result.success(created)
+    }
+
+    fun advanceAllocationStatus(allocationId: String): MaterialAllocation? {
+        var result: MaterialAllocation? = null
+        val updated = _allocations.value.map { alc ->
+            if (alc.id == allocationId) {
+                val next = alc.status.nextStatus()
+                if (next != null) {
+                    val modified = alc.copy(status = next)
+                    result = modified
+                    modified
+                } else {
+                    result = alc
+                    alc
+                }
+            } else {
+                alc
+            }
+        }
+        _allocations.value = updated
+        persistAllocations(updated)
+        return result
+    }
+
+    /**
+     * Deletes an allocation. If it has not yet been dispatched/delivered, restores stock.
+     */
+    fun deleteAllocation(allocationId: String): Boolean {
+        val target = _allocations.value.firstOrNull { it.id == allocationId } ?: return false
+        var refunded = false
+        if (target.status == AllocationStatus.ALLOCATED) {
+            val updatedResources = _reliefResources.value.map { res ->
+                if (res.id == target.resourceId) {
+                    refunded = true
+                    res.copy(
+                        quantity = (res.quantity + target.quantity).coerceAtMost(res.maxCapacity),
+                        lastUpdatedLabel = "Restored just now"
+                    )
+                } else {
+                    res
+                }
+            }
+            _reliefResources.value = updatedResources
+            persistReliefResources(updatedResources)
+        }
+        val updatedAllocations = _allocations.value.filterNot { it.id == allocationId }
+        _allocations.value = updatedAllocations
+        persistAllocations(updatedAllocations)
+        return refunded
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null
@@ -401,6 +533,9 @@ class DroporaRepository(context: Context) {
         persistReliefResources(SampleData.initialReliefResources)
         _volunteers.value = SampleData.initialVolunteers
         persistVolunteers(SampleData.initialVolunteers)
+        val seededAllocations = SampleData.initialAllocations()
+        _allocations.value = seededAllocations
+        persistAllocations(seededAllocations)
     }
 
     private fun generateUniqueTrackingCode(): String {
@@ -510,6 +645,24 @@ class DroporaRepository(context: Context) {
         }
     }
 
+    private fun loadAllocations(): List<MaterialAllocation> {
+        val raw = prefs.getString(KEY_ALLOCATIONS, null)
+        if (raw.isNullOrBlank()) {
+            val seeded = SampleData.initialAllocations()
+            persistAllocations(seeded)
+            return seeded
+        }
+        return runCatching { json.decodeFromString<List<MaterialAllocation>>(raw) }
+            .getOrElse { SampleData.initialAllocations() }
+    }
+
+    private fun persistAllocations(allocations: List<MaterialAllocation>) {
+        runCatching {
+            val encoded = json.encodeToString(allocations)
+            prefs.edit().putString(KEY_ALLOCATIONS, encoded).apply()
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "dropora_prefs"
         private const val KEY_DROPS = "drops_json"
@@ -518,5 +671,6 @@ class DroporaRepository(context: Context) {
         private const val KEY_RELIEF = "relief_requests_json"
         private const val KEY_RESOURCES = "relief_resources_json"
         private const val KEY_VOLUNTEERS = "volunteers_json"
+        private const val KEY_ALLOCATIONS = "material_allocations_json"
     }
 }

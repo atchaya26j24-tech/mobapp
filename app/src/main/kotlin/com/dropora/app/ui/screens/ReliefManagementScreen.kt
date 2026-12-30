@@ -101,6 +101,7 @@ fun ReliefManagementScreen(
     onClaimRequest: (String) -> Unit,
     onReleaseRequest: (String) -> Unit,
     onDeleteRequest: (String) -> Unit,
+    onOpenAllocations: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -169,6 +170,14 @@ fun ReliefManagementScreen(
                     }
                 },
                 actions = {
+                    TextButton(onClick = onOpenAllocations) {
+                        Text(
+                            text = "Allocate",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = SunsetOrange,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Box {
                         TextButton(onClick = { sortExpanded = true }) {
                             Icon(
