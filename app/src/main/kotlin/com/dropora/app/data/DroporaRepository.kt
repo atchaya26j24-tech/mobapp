@@ -2,6 +2,7 @@ package com.dropora.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -822,7 +823,7 @@ class DroporaRepository(
     private fun persistDrops(drops: List<DropItem>) {
         runCatching {
             val encoded = json.encodeToString(drops)
-            prefs.edit().putString(KEY_DROPS, encoded).apply()
+            prefs.edit { putString(KEY_DROPS, encoded) }
         }
     }
 
@@ -835,7 +836,7 @@ class DroporaRepository(
     private fun persistSettings(settings: AppSettings) {
         runCatching {
             val encoded = json.encodeToString(settings)
-            prefs.edit().putString(KEY_SETTINGS, encoded).apply()
+            prefs.edit { putString(KEY_SETTINGS, encoded) }
         }
     }
 
@@ -848,7 +849,7 @@ class DroporaRepository(
     private fun persistHubs(hubs: List<DropHub>) {
         runCatching {
             val encoded = json.encodeToString(hubs)
-            prefs.edit().putString(KEY_HUBS, encoded).apply()
+            prefs.edit { putString(KEY_HUBS, encoded) }
         }
     }
 
@@ -866,7 +867,7 @@ class DroporaRepository(
     private fun persistReliefRequests(requests: List<ReliefRequest>) {
         runCatching {
             val encoded = json.encodeToString(requests)
-            prefs.edit().putString(KEY_RELIEF, encoded).apply()
+            prefs.edit { putString(KEY_RELIEF, encoded) }
         }
     }
 
@@ -884,7 +885,7 @@ class DroporaRepository(
     private fun persistReliefResources(resources: List<ReliefResource>) {
         runCatching {
             val encoded = json.encodeToString(resources)
-            prefs.edit().putString(KEY_RESOURCES, encoded).apply()
+            prefs.edit { putString(KEY_RESOURCES, encoded) }
         }
     }
 
@@ -902,7 +903,7 @@ class DroporaRepository(
     private fun persistVolunteers(volunteers: List<VolunteerProfile>) {
         runCatching {
             val encoded = json.encodeToString(volunteers)
-            prefs.edit().putString(KEY_VOLUNTEERS, encoded).apply()
+            prefs.edit { putString(KEY_VOLUNTEERS, encoded) }
         }
     }
 
@@ -920,7 +921,7 @@ class DroporaRepository(
     private fun persistAllocations(allocations: List<MaterialAllocation>) {
         runCatching {
             val encoded = json.encodeToString(allocations)
-            prefs.edit().putString(KEY_ALLOCATIONS, encoded).apply()
+            prefs.edit { putString(KEY_ALLOCATIONS, encoded) }
         }
     }
 
@@ -938,7 +939,7 @@ class DroporaRepository(
     private fun persistRouteStops(stops: List<RouteStop>) {
         runCatching {
             val encoded = json.encodeToString(stops)
-            prefs.edit().putString(KEY_ROUTE_STOPS, encoded).apply()
+            prefs.edit { putString(KEY_ROUTE_STOPS, encoded) }
         }
     }
 
@@ -951,7 +952,7 @@ class DroporaRepository(
     private fun persistPersonalContacts(contacts: List<EmergencyContact>) {
         runCatching {
             val encoded = json.encodeToString(contacts)
-            prefs.edit().putString(KEY_PERSONAL_CONTACTS, encoded).apply()
+            prefs.edit { putString(KEY_PERSONAL_CONTACTS, encoded) }
         }
     }
 

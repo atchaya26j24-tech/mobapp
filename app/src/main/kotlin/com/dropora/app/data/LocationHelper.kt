@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.net.Uri
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -148,13 +149,13 @@ object LocationHelper {
     }
 
     fun openInGoogleMaps(context: Context, lat: Double, lng: Double, label: String) {
-        val geoUri = Uri.parse("geo:$lat,$lng?q=$lat,$lng(${Uri.encode(label)})")
+        val geoUri = "geo:$lat,$lng?q=$lat,$lng(${Uri.encode(label)})".toUri()
         val mapsIntent = Intent(Intent.ACTION_VIEW, geoUri).apply {
             setPackage("com.google.android.apps.maps")
         }
         val launched = runCatching { context.startActivity(mapsIntent) }.isSuccess
         if (!launched) {
-            val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(buildGoogleMapsUrl(lat, lng, label)))
+            val webIntent = Intent(Intent.ACTION_VIEW, buildGoogleMapsUrl(lat, lng, label).toUri())
             runCatching { context.startActivity(webIntent) }
         }
     }
@@ -166,7 +167,7 @@ object LocationHelper {
         destLat: Double,
         destLng: Double
     ) {
-        val webUri = Uri.parse(buildDirectionsUrl(originLat, originLng, destLat, destLng))
+        val webUri = buildDirectionsUrl(originLat, originLng, destLat, destLng).toUri()
         val mapsIntent = Intent(Intent.ACTION_VIEW, webUri).apply {
             setPackage("com.google.android.apps.maps")
         }

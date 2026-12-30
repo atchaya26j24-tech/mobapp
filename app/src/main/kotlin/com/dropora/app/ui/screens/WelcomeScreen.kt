@@ -65,7 +65,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.dropora.app.data.ThemeMode
@@ -267,7 +269,7 @@ fun WelcomeScreen(
                     // Floating isometric Dropora parcel cube
                     Surface(
                         modifier = Modifier
-                            .offset(y = parcelFloatY.dp)
+                            .offset { IntOffset(0, parcelFloatY.dp.roundToPx()) }
                             .size(110.dp),
                         shape = RoundedCornerShape(28.dp),
                         color = Color.White.copy(alpha = 0.14f),
@@ -329,7 +331,7 @@ fun WelcomeScreen(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(start = 6.dp, top = 16.dp)
-                            .offset(y = badgeFloatY.dp),
+                            .offset { IntOffset(0, badgeFloatY.dp.roundToPx()) },
                         shape = RoundedCornerShape(50),
                         color = Color.White,
                         shadowElevation = 6.dp
@@ -358,7 +360,7 @@ fun WelcomeScreen(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(end = 6.dp, bottom = 14.dp)
-                            .offset(y = (-badgeFloatY).dp),
+                            .offset { IntOffset(0, (-badgeFloatY).dp.roundToPx()) },
                         shape = RoundedCornerShape(50),
                         color = SunsetOrange,
                         shadowElevation = 6.dp

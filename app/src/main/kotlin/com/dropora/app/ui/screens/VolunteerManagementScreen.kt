@@ -22,10 +22,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Search
@@ -484,7 +484,7 @@ private fun VolunteerManageCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Rounded.DirectionsBike, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(15.dp))
+                    Icon(Icons.AutoMirrored.Rounded.DirectionsBike, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(15.dp))
                     Text(volunteer.vehicle, style = MaterialTheme.typography.bodySmall)
                 }
             }

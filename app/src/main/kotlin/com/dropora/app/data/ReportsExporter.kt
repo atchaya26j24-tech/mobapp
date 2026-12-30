@@ -189,7 +189,11 @@ object ReportsExporter {
     }
 
     private fun escapeCsv(value: String): String {
-        val cleaned = value.replace("\"", "\"\"").replace("\n", " ")
+        val cleaned = value
+            .replace("\r\n", " ")
+            .replace("\r", " ")
+            .replace("\n", " ")
+            .replace("\"", "\"\"")
         return if (cleaned.contains(",") || cleaned.contains("\"")) "\"$cleaned\"" else cleaned
     }
 }

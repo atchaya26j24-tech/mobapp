@@ -30,6 +30,7 @@ import com.dropora.app.data.VolunteerStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -150,16 +151,16 @@ class DroporaViewModel(
     val uiState: StateFlow<DroporaUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { repository.drops.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.hubs.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.reliefRequests.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.reliefResources.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.volunteers.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.allocations.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.routeStops.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.personalContacts.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.settings.collect { syncFromRepository() } }
-        viewModelScope.launch { repository.syncState.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.drops.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.hubs.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.reliefRequests.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.reliefResources.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.volunteers.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.allocations.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.routeStops.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.personalContacts.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.settings.drop(1).collect { syncFromRepository() } }
+        viewModelScope.launch { repository.syncState.drop(1).collect { syncFromRepository() } }
     }
 
     fun updateSearchQuery(query: String) {

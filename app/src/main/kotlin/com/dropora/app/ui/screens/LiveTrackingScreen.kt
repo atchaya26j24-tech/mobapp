@@ -2,6 +2,7 @@ package com.dropora.app.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -253,6 +254,12 @@ fun LiveTrackingScreen(
                                 )
                             }
                         }
+                        val originMarkerState = remember(originLatLng) { MarkerState(originLatLng) }
+                        val destMarkerState = remember(destLatLng) { MarkerState(destLatLng) }
+                        val courierMarkerState = remember { MarkerState(courierLatLng) }
+                        LaunchedEffect(courierLatLng) {
+                            courierMarkerState.position = courierLatLng
+                        }
                         GoogleMap(
                             modifier = Modifier.fillMaxSize(),
                             cameraPositionState = cameraState,
@@ -262,19 +269,19 @@ fun LiveTrackingScreen(
                             )
                         ) {
                             Marker(
-                                state = MarkerState(originLatLng),
+                                state = originMarkerState,
                                 title = "Pickup",
                                 snippet = drop.pickupAddress,
                                 icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)
                             )
                             Marker(
-                                state = MarkerState(destLatLng),
+                                state = destMarkerState,
                                 title = "Drop-off",
                                 snippet = drop.dropAddress,
                                 icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN)
                             )
                             Marker(
-                                state = MarkerState(courierLatLng),
+                                state = courierMarkerState,
                                 title = courierName,
                                 snippet = "${telemetry.speedKmh} km/h · ${telemetry.etaMinutes} min ETA",
                                 icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE)
@@ -469,7 +476,7 @@ fun LiveTrackingScreen(
                         }
                         IconButton(
                             onClick = {
-                                val dial = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(courierPhone)}"))
+                                val dial = Intent(Intent.ACTION_DIAL, "tel:${Uri.encode(courierPhone)}".toUri())
                                 runCatching { context.startActivity(dial) }
                             }
                         ) {

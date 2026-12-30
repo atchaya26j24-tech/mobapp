@@ -3,6 +3,7 @@ package com.dropora.app.data
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
 
@@ -129,7 +130,7 @@ object RouteOptimizer {
 
     fun openMultiStopInGoogleMaps(context: Context, stops: List<RouteStop>) {
         if (stops.isEmpty()) return
-        val uri = Uri.parse(buildGoogleMapsMultiStopUrl(stops))
+        val uri = buildGoogleMapsMultiStopUrl(stops).toUri()
         val mapsIntent = Intent(Intent.ACTION_VIEW, uri).apply {
             setPackage("com.google.android.apps.maps")
         }

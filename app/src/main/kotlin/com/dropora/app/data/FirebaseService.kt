@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.Collections
 
 /**
  * Callbacks invoked when Cloud Firestore pushes real-time updates to the local repository.
@@ -71,7 +72,7 @@ class FirebaseService(context: Context) {
     }
 
     private val listeners = mutableListOf<ListenerRegistration>()
-    private val syncedCollections = mutableSetOf<String>()
+    private val syncedCollections: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
 
     private val _syncState = MutableStateFlow(
         FirebaseSyncState(

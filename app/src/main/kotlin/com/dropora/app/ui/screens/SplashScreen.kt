@@ -55,7 +55,9 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.dropora.app.data.ThemeMode
@@ -297,7 +299,7 @@ fun SplashScreen(
             // Two-tone Dropora wordmark
             Row(
                 modifier = Modifier
-                    .offset(y = wordmarkOffsetY.value.dp)
+                    .offset { IntOffset(0, wordmarkOffsetY.value.dp.roundToPx()) }
                     .alpha(wordmarkAlpha.value),
                 verticalAlignment = Alignment.CenterVertically
             ) {

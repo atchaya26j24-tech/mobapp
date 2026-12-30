@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -138,7 +139,7 @@ fun SafetyGuidesScreen(
     var showAddContactDialog by remember { mutableStateOf(false) }
 
     fun dialNumber(number: String) {
-        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(number)}"))
+        val intent = Intent(Intent.ACTION_DIAL, "tel:${Uri.encode(number)}".toUri())
         runCatching { context.startActivity(intent) }
     }
 

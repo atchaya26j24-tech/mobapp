@@ -55,6 +55,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -255,8 +256,11 @@ fun RoutePlannerScreen(
                                 )
                             ) {
                                 stops.forEachIndexed { idx, stop ->
+                                    val markerState = remember(stop.id, stop.latitude, stop.longitude) {
+                                        MarkerState(LatLng(stop.latitude, stop.longitude))
+                                    }
                                     Marker(
-                                        state = MarkerState(LatLng(stop.latitude, stop.longitude)),
+                                        state = markerState,
                                         title = "${idx + 1}. ${stop.label}",
                                         snippet = stop.stopType.label,
                                         icon = BitmapDescriptorFactory.defaultMarker(
@@ -638,8 +642,8 @@ private fun AddRouteStopDialog(
     var label by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf(StopType.RELIEF_DROP) }
-    var lat by remember { mutableStateOf(LocationHelper.DEFAULT_LAT + 0.015) }
-    var lng by remember { mutableStateOf(LocationHelper.DEFAULT_LNG + 0.010) }
+    var lat by remember { mutableDoubleStateOf(LocationHelper.DEFAULT_LAT + 0.015) }
+    var lng by remember { mutableDoubleStateOf(LocationHelper.DEFAULT_LNG + 0.010) }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(

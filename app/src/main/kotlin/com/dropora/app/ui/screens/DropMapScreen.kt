@@ -26,11 +26,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -344,8 +344,11 @@ fun DropMapScreen(
                         // Hub markers
                         uiState.hubs.forEach { hub ->
                             val isSelected = hub.id == selectedHub?.id
+                            val markerState = remember(hub.id, hub.latitude, hub.longitude) {
+                                MarkerState(position = LatLng(hub.latitude, hub.longitude))
+                            }
                             Marker(
-                                state = MarkerState(position = LatLng(hub.latitude, hub.longitude)),
+                                state = markerState,
                                 title = hub.name,
                                 snippet = "${hub.availableLockers}/${hub.totalLockers} lockers free · ${hub.hours}",
                                 icon = BitmapDescriptorFactory.defaultMarker(
@@ -461,7 +464,7 @@ fun DropMapScreen(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text("Maps App")
                             }
