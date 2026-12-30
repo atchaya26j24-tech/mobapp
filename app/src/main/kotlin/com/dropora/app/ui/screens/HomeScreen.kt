@@ -78,11 +78,11 @@ fun HomeScreen(
     onOpenDropDetail: (String) -> Unit,
     onOpenDropsTab: () -> Unit,
     onOpenHubsTab: () -> Unit,
+    onTrackLookup: (String) -> Unit,
+    modifier: Modifier = Modifier,
     onOpenReliefRequest: () -> Unit = {},
     onOpenReliefManagement: () -> Unit = {},
-    onOpenSafetyGuides: () -> Unit = {},
-    onTrackLookup: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onOpenSafetyGuides: () -> Unit = {}
 ) {
     var trackingInput by rememberSaveable { mutableStateOf("") }
     val firstName = uiState.settings.userName.substringBefore(" ").ifEmpty { "there" }
