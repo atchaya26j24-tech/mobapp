@@ -80,15 +80,15 @@ import com.dropora.app.ui.viewmodel.DroporaUiState
 fun ProfileScreen(
     uiState: DroporaUiState,
     onSelectTheme: (ThemeMode) -> Unit,
-    onSelectRole: (UserRole) -> Unit = {},
     onToggleNotifications: (Boolean) -> Unit,
     onEditProfile: () -> Unit,
     onResetDemoData: () -> Unit,
+    modifier: Modifier = Modifier,
+    onSelectRole: (UserRole) -> Unit = {},
     onOpenWelcome: () -> Unit = {},
     onOpenReports: () -> Unit = {},
     onSyncCloud: () -> Unit = {},
-    onSignOut: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onSignOut: () -> Unit = {}
 ) {
     var showResetDialog by remember { mutableStateOf(false) }
     val settings = uiState.settings
