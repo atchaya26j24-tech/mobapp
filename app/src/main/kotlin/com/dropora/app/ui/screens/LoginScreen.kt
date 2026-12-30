@@ -102,6 +102,7 @@ fun LoginScreen(
     onBack: (() -> Unit)? = null,
     onVerifyPassword: (email: String, password: String) -> Boolean = { _, _ -> true },
     onSignIn: (email: String, displayName: String?, rememberMe: Boolean, role: UserRole) -> Unit,
+    onSignInWithPassword: ((email: String, password: String, rememberMe: Boolean, role: UserRole) -> Unit)? = null,
     onContinueAsGuest: (role: UserRole) -> Unit,
     onOpenSignUp: () -> Unit = {},
     onOpenForgotPassword: (email: String) -> Unit = {},
@@ -157,7 +158,11 @@ fun LoginScreen(
         scope.launch {
             delay(550)
             isLoading = false
-            onSignIn(email.trim(), null, rememberMe, selectedRole)
+            if (onSignInWithPassword != null) {
+                onSignInWithPassword(email.trim(), password, rememberMe, selectedRole)
+            } else {
+                onSignIn(email.trim(), null, rememberMe, selectedRole)
+            }
         }
     }
 

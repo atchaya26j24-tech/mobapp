@@ -9,10 +9,15 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
-class DroporaRepository(context: Context) {
+class DroporaRepository(
+    context: Context,
+    val firebaseService: FirebaseService = FirebaseService(context)
+) {
 
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    val syncState: StateFlow<FirebaseSyncState> = firebaseService.syncState
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -49,6 +54,97 @@ class DroporaRepository(context: Context) {
 
     val volunteerRoster: List<String>
         get() = _volunteers.value.map { it.name }
+
+    init {
+        if (firebaseService.isConfigured && firebaseService.currentUserId() != null) {
+            attachRealtimeSync()
+        }
+    }
+
+    fun attachRealtimeSync() {
+        if (!firebaseService.isConfigured || firebaseService.currentUserId() == null) return
+        firebaseService.startRealtimeListeners(
+            fallbackSettings = { _settings.value },
+            callbacks = FirebaseSyncCallbacks(
+                onProfile = { remote ->
+                    val merged = remote.copy(passwordHash = _settings.value.passwordHash)
+                    _settings.value = merged
+                    persistSettings(merged)
+                },
+                onDrops = { items ->
+                    _drops.value = items
+                    persistDrops(items)
+                },
+                onHubs = { items ->
+                    _hubs.value = items
+                    persistHubs(items)
+                },
+                onReliefRequests = { items ->
+                    _reliefRequests.value = items
+                    persistReliefRequests(items)
+                },
+                onReliefResources = { items ->
+                    _reliefResources.value = items
+                    persistReliefResources(items)
+                },
+                onVolunteers = { items ->
+                    _volunteers.value = items
+                    persistVolunteers(items)
+                },
+                onAllocations = { items ->
+                    _allocations.value = items
+                    persistAllocations(items)
+                },
+                onRouteStops = { items ->
+                    _routeStops.value = items
+                    persistRouteStops(items)
+                },
+                onPersonalContacts = { items ->
+                    _personalContacts.value = items
+                    persistPersonalContacts(items)
+                }
+            )
+        )
+    }
+
+    fun syncAllToCloud(onResult: (Result<Unit>) -> Unit = {}) {
+        firebaseService.pushFullSnapshot(
+            settings = _settings.value,
+            drops = _drops.value,
+            hubs = _hubs.value,
+            reliefRequests = _reliefRequests.value,
+            reliefResources = _reliefResources.value,
+            volunteers = _volunteers.value,
+            allocations = _allocations.value,
+            routeStops = _routeStops.value,
+            personalContacts = _personalContacts.value,
+            onResult = { result ->
+                if (result.isSuccess) {
+                    attachRealtimeSync()
+                }
+                onResult(result)
+            }
+        )
+    }
+
+    fun recordReportExport(format: String, recordCount: Int) {
+        firebaseService.logReportExport(
+            format = format,
+            recordCount = recordCount,
+            userName = _settings.value.userName
+        )
+    }
+
+    private fun pushRouteStopOrder(stops: List<RouteStop>) {
+        if (!firebaseService.isConfigured || firebaseService.currentUserId() == null) return
+        stops.forEachIndexed { index, stop ->
+            firebaseService.upsertDocument(
+                FirebaseCollections.ROUTE_STOPS,
+                stop.id,
+                FirebaseMapper.toMap(stop) + ("orderIndex" to index)
+            )
+        }
+    }
 
     fun createDrop(
         title: String,
@@ -97,6 +193,8 @@ class DroporaRepository(context: Context) {
         val updated = listOf(newDrop) + _drops.value
         _drops.value = updated
         persistDrops(updated)
+        firebaseService.upsertDocument(FirebaseCollections.DROPS, newDrop.id, FirebaseMapper.toMap(newDrop))
+        firebaseService.logEvent("drop_created", mapOf("speed" to speed.name, "size" to size.name))
         return newDrop
     }
 
@@ -135,6 +233,10 @@ class DroporaRepository(context: Context) {
         }
         _drops.value = updated
         persistDrops(updated)
+        result?.let {
+            firebaseService.upsertDocument(FirebaseCollections.DROPS, it.id, FirebaseMapper.toMap(it))
+            firebaseService.logEvent("drop_status_advanced", mapOf("status" to it.status.name))
+        }
         return result
     }
 
@@ -160,6 +262,10 @@ class DroporaRepository(context: Context) {
         if (cancelled) {
             _drops.value = updated
             persistDrops(updated)
+            updated.firstOrNull { it.id == dropId }?.let {
+                firebaseService.upsertDocument(FirebaseCollections.DROPS, it.id, FirebaseMapper.toMap(it))
+                firebaseService.logEvent("drop_cancelled")
+            }
         }
         return cancelled
     }
@@ -168,6 +274,7 @@ class DroporaRepository(context: Context) {
         val updated = _drops.value.filterNot { it.id == dropId }
         _drops.value = updated
         persistDrops(updated)
+        firebaseService.deleteDocument(FirebaseCollections.DROPS, dropId)
     }
 
     fun assignVolunteer(dropId: String, volunteerName: String?) {
@@ -180,6 +287,9 @@ class DroporaRepository(context: Context) {
         }
         _drops.value = updated
         persistDrops(updated)
+        updated.firstOrNull { it.id == dropId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.DROPS, it.id, FirebaseMapper.toMap(it))
+        }
     }
 
     fun toggleHubOpen(hubId: String) {
@@ -188,6 +298,9 @@ class DroporaRepository(context: Context) {
         }
         _hubs.value = updated
         persistHubs(updated)
+        updated.firstOrNull { it.id == hubId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.HUBS, it.id, FirebaseMapper.toMap(it))
+        }
     }
 
     fun adjustHubLockers(hubId: String, delta: Int) {
@@ -201,6 +314,9 @@ class DroporaRepository(context: Context) {
         }
         _hubs.value = updated
         persistHubs(updated)
+        updated.firstOrNull { it.id == hubId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.HUBS, it.id, FirebaseMapper.toMap(it))
+        }
     }
 
     fun submitReliefRequest(
@@ -236,6 +352,8 @@ class DroporaRepository(context: Context) {
         val updated = listOf(created) + _reliefRequests.value
         _reliefRequests.value = updated
         persistReliefRequests(updated)
+        firebaseService.upsertDocument(FirebaseCollections.RELIEF_REQUESTS, created.id, FirebaseMapper.toMap(created))
+        firebaseService.logEvent("relief_request_submitted", mapOf("category" to category.name, "urgency" to urgency.name))
         return created
     }
 
@@ -258,6 +376,9 @@ class DroporaRepository(context: Context) {
         }
         _reliefRequests.value = updated
         persistReliefRequests(updated)
+        result?.let {
+            firebaseService.upsertDocument(FirebaseCollections.RELIEF_REQUESTS, it.id, FirebaseMapper.toMap(it))
+        }
         return result
     }
 
@@ -276,12 +397,16 @@ class DroporaRepository(context: Context) {
         }
         _reliefRequests.value = updated
         persistReliefRequests(updated)
+        updated.firstOrNull { it.id == requestId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.RELIEF_REQUESTS, it.id, FirebaseMapper.toMap(it))
+        }
     }
 
     fun deleteReliefRequest(requestId: String) {
         val updated = _reliefRequests.value.filterNot { it.id == requestId }
         _reliefRequests.value = updated
         persistReliefRequests(updated)
+        firebaseService.deleteDocument(FirebaseCollections.RELIEF_REQUESTS, requestId)
     }
 
     fun addReliefResource(
@@ -311,6 +436,7 @@ class DroporaRepository(context: Context) {
         val updated = listOf(created) + _reliefResources.value
         _reliefResources.value = updated
         persistReliefResources(updated)
+        firebaseService.upsertDocument(FirebaseCollections.RELIEF_RESOURCES, created.id, FirebaseMapper.toMap(created))
         return created
     }
 
@@ -328,12 +454,16 @@ class DroporaRepository(context: Context) {
         }
         _reliefResources.value = updated
         persistReliefResources(updated)
+        updated.firstOrNull { it.id == resourceId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.RELIEF_RESOURCES, it.id, FirebaseMapper.toMap(it))
+        }
     }
 
     fun deleteReliefResource(resourceId: String) {
         val updated = _reliefResources.value.filterNot { it.id == resourceId }
         _reliefResources.value = updated
         persistReliefResources(updated)
+        firebaseService.deleteDocument(FirebaseCollections.RELIEF_RESOURCES, resourceId)
     }
 
     fun addVolunteer(
@@ -358,6 +488,7 @@ class DroporaRepository(context: Context) {
         val updated = listOf(created) + _volunteers.value
         _volunteers.value = updated
         persistVolunteers(updated)
+        firebaseService.upsertDocument(FirebaseCollections.VOLUNTEERS, created.id, FirebaseMapper.toMap(created))
         return created
     }
 
@@ -367,6 +498,9 @@ class DroporaRepository(context: Context) {
         }
         _volunteers.value = updated
         persistVolunteers(updated)
+        updated.firstOrNull { it.id == volunteerId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.VOLUNTEERS, it.id, FirebaseMapper.toMap(it))
+        }
     }
 
     fun toggleVolunteerVerified(volunteerId: String) {
@@ -375,12 +509,16 @@ class DroporaRepository(context: Context) {
         }
         _volunteers.value = updated
         persistVolunteers(updated)
+        updated.firstOrNull { it.id == volunteerId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.VOLUNTEERS, it.id, FirebaseMapper.toMap(it))
+        }
     }
 
     fun deleteVolunteer(volunteerId: String) {
         val updated = _volunteers.value.filterNot { it.id == volunteerId }
         _volunteers.value = updated
         persistVolunteers(updated)
+        firebaseService.deleteDocument(FirebaseCollections.VOLUNTEERS, volunteerId)
     }
 
     fun allocateMaterial(
@@ -460,6 +598,14 @@ class DroporaRepository(context: Context) {
         val updatedAllocations = listOf(created) + _allocations.value
         _allocations.value = updatedAllocations
         persistAllocations(updatedAllocations)
+        updatedResources.firstOrNull { it.id == resourceId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.RELIEF_RESOURCES, it.id, FirebaseMapper.toMap(it))
+        }
+        updatedRequests.firstOrNull { it.id == requestId }?.let {
+            firebaseService.upsertDocument(FirebaseCollections.RELIEF_REQUESTS, it.id, FirebaseMapper.toMap(it))
+        }
+        firebaseService.upsertDocument(FirebaseCollections.ALLOCATIONS, created.id, FirebaseMapper.toMap(created))
+        firebaseService.logEvent("material_allocated", mapOf("category" to resource.category.name))
         return Result.success(created)
     }
 
@@ -482,6 +628,9 @@ class DroporaRepository(context: Context) {
         }
         _allocations.value = updated
         persistAllocations(updated)
+        result?.let {
+            firebaseService.upsertDocument(FirebaseCollections.ALLOCATIONS, it.id, FirebaseMapper.toMap(it))
+        }
         return result
     }
 
@@ -505,10 +654,16 @@ class DroporaRepository(context: Context) {
             }
             _reliefResources.value = updatedResources
             persistReliefResources(updatedResources)
+            if (refunded) {
+                updatedResources.firstOrNull { it.id == target.resourceId }?.let {
+                    firebaseService.upsertDocument(FirebaseCollections.RELIEF_RESOURCES, it.id, FirebaseMapper.toMap(it))
+                }
+            }
         }
         val updatedAllocations = _allocations.value.filterNot { it.id == allocationId }
         _allocations.value = updatedAllocations
         persistAllocations(updatedAllocations)
+        firebaseService.deleteDocument(FirebaseCollections.ALLOCATIONS, allocationId)
         return refunded
     }
 
@@ -531,6 +686,7 @@ class DroporaRepository(context: Context) {
         val updated = _routeStops.value + stop
         _routeStops.value = updated
         persistRouteStops(updated)
+        pushRouteStopOrder(updated)
         return stop
     }
 
@@ -538,6 +694,8 @@ class DroporaRepository(context: Context) {
         val updated = _routeStops.value.filterNot { it.id == stopId }
         _routeStops.value = updated
         persistRouteStops(updated)
+        firebaseService.deleteDocument(FirebaseCollections.ROUTE_STOPS, stopId)
+        pushRouteStopOrder(updated)
     }
 
     fun moveRouteStop(stopId: String, direction: Int) {
@@ -550,6 +708,7 @@ class DroporaRepository(context: Context) {
         current.add(targetIndex, item)
         _routeStops.value = current
         persistRouteStops(current)
+        pushRouteStopOrder(current)
     }
 
     fun toggleRouteStopCompleted(stopId: String) {
@@ -558,6 +717,7 @@ class DroporaRepository(context: Context) {
         }
         _routeStops.value = updated
         persistRouteStops(updated)
+        pushRouteStopOrder(updated)
     }
 
     /**
@@ -569,6 +729,7 @@ class DroporaRepository(context: Context) {
         val after = RouteOptimizer.calculateSummary(optimized).totalDistanceKm
         _routeStops.value = optimized
         persistRouteStops(optimized)
+        pushRouteStopOrder(optimized)
         return (before - after).coerceAtLeast(0.0)
     }
 
@@ -584,6 +745,11 @@ class DroporaRepository(context: Context) {
         val updated = listOf(created) + _personalContacts.value
         _personalContacts.value = updated
         persistPersonalContacts(updated)
+        firebaseService.upsertUserSubDocument(
+            FirebaseCollections.EMERGENCY_CONTACTS,
+            created.id,
+            FirebaseMapper.toMap(created)
+        )
         return created
     }
 
@@ -591,6 +757,7 @@ class DroporaRepository(context: Context) {
         val updated = _personalContacts.value.filterNot { it.id == contactId }
         _personalContacts.value = updated
         persistPersonalContacts(updated)
+        firebaseService.deleteUserSubDocument(FirebaseCollections.EMERGENCY_CONTACTS, contactId)
     }
 
     fun findByTrackingCode(code: String): DropItem? {
@@ -605,6 +772,7 @@ class DroporaRepository(context: Context) {
     fun updateSettings(settings: AppSettings) {
         _settings.value = settings
         persistSettings(settings)
+        firebaseService.upsertProfile(settings)
     }
 
     fun resetSampleData() {
@@ -626,6 +794,9 @@ class DroporaRepository(context: Context) {
         val seededStops = RouteOptimizer.defaultRouteStops()
         _routeStops.value = seededStops
         persistRouteStops(seededStops)
+        if (firebaseService.isConfigured && firebaseService.currentUserId() != null) {
+            syncAllToCloud()
+        }
     }
 
     private fun generateUniqueTrackingCode(): String {

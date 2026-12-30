@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "ADMIN";
+    }
+
+    function isStaff() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ["ADMIN", "VOLUNTEER"];
+    }
+
+    // User profile, preferences & personal emergency contacts
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
+
+      match /emergency_contacts/{contactId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Parcel drops & live tracking
+    match /drops/{dropId} {
+      allow read, create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    // Smart locker hubs
+    match /hubs/{hubId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Disaster relief requests
+    match /relief_requests/{requestId} {
+      allow read, create, update: if isSignedIn();
+      allow delete: if isStaff();
+    }
+
+    // Relief inventory resources
+    match /relief_resources/{resourceId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Volunteer roster
+    match /volunteers/{volunteerId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Material allocations
+    match /allocations/{allocationId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    // Multi-stop route planner & route sheets
+    match /route_stops/{stopId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Delivery report export audit logs
+    match /reports_logs/{logId} {
+      allow read: if isStaff();
+      allow create: if isSignedIn();
+    }
+  }
+}

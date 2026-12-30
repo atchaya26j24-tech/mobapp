@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import com.dropora.app.data.FareCalculator
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
+import com.dropora.app.ui.components.FirebaseSyncCard
 import com.dropora.app.ui.components.RoleBadge
 import com.dropora.app.ui.components.RoleSelectorRow
 import com.dropora.app.ui.components.StatCard
@@ -85,6 +86,7 @@ fun ProfileScreen(
     onResetDemoData: () -> Unit,
     onOpenWelcome: () -> Unit = {},
     onOpenReports: () -> Unit = {},
+    onSyncCloud: () -> Unit = {},
     onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -330,6 +332,14 @@ fun ProfileScreen(
                     )
                 }
             }
+        }
+
+        // Firebase Cloud Sync Status Card
+        item {
+            FirebaseSyncCard(
+                syncState = uiState.firebaseSyncState,
+                onSyncNow = onSyncCloud
+            )
         }
 
         // Account Details Card

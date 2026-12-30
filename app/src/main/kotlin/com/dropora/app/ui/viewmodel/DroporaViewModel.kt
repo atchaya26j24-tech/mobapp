@@ -2,6 +2,7 @@ package com.dropora.app.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.dropora.app.data.AllocationStatus
 import com.dropora.app.data.AppSettings
 import com.dropora.app.data.DeliverySpeed
@@ -12,6 +13,7 @@ import com.dropora.app.data.DropSort
 import com.dropora.app.data.DropStatus
 import com.dropora.app.data.DroporaRepository
 import com.dropora.app.data.EmergencyContact
+import com.dropora.app.data.FirebaseSyncState
 import com.dropora.app.data.MaterialAllocation
 import com.dropora.app.data.PackageSize
 import com.dropora.app.data.ReliefCategory
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class CreateDropPrefill(
     val pickupAddress: String? = null,
@@ -46,6 +49,7 @@ data class DroporaUiState(
     val routeStops: List<RouteStop> = emptyList(),
     val personalContacts: List<EmergencyContact> = emptyList(),
     val settings: AppSettings = AppSettings(),
+    val firebaseSyncState: FirebaseSyncState = FirebaseSyncState(),
     val searchQuery: String = "",
     val selectedFilter: DropFilter = DropFilter.ALL,
     val selectedSort: DropSort = DropSort.NEWEST,
@@ -139,10 +143,24 @@ class DroporaViewModel(
             allocations = repository.allocations.value,
             routeStops = repository.routeStops.value,
             personalContacts = repository.personalContacts.value,
-            settings = repository.settings.value
+            settings = repository.settings.value,
+            firebaseSyncState = repository.syncState.value
         )
     )
     val uiState: StateFlow<DroporaUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch { repository.drops.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.hubs.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.reliefRequests.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.reliefResources.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.volunteers.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.allocations.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.routeStops.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.personalContacts.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.settings.collect { syncFromRepository() } }
+        viewModelScope.launch { repository.syncState.collect { syncFromRepository() } }
+    }
 
     fun updateSearchQuery(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
@@ -267,6 +285,24 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun signInWithCloud(
+        email: String,
+        password: String,
+        displayName: String? = null,
+        rememberMe: Boolean = true,
+        role: UserRole = _uiState.value.settings.role
+    ) {
+        signIn(email = email, displayName = displayName, rememberMe = rememberMe, role = role)
+        if (repository.firebaseService.isConfigured && password.isNotBlank()) {
+            repository.firebaseService.signInWithEmail(email, password) { res ->
+                if (res.isSuccess) {
+                    repository.attachRealtimeSync()
+                    repository.firebaseService.upsertProfile(_uiState.value.settings)
+                }
+            }
+        }
+    }
+
     fun signInAsGuest(role: UserRole = UserRole.USER) {
         val current = _uiState.value.settings
         val next = current.copy(
@@ -275,13 +311,30 @@ class DroporaViewModel(
             role = role
         )
         repository.updateSettings(next)
+        if (repository.firebaseService.isConfigured) {
+            repository.firebaseService.signInAnonymously { res ->
+                if (res.isSuccess) {
+                    repository.attachRealtimeSync()
+                    repository.firebaseService.upsertProfile(next)
+                }
+            }
+        }
         syncFromRepository()
     }
 
     fun signOut() {
         val next = _uiState.value.settings.copy(isLoggedIn = false)
         repository.updateSettings(next)
+        repository.firebaseService.signOut()
         syncFromRepository()
+    }
+
+    fun syncAllToCloud(onResult: (Result<Unit>) -> Unit = {}) {
+        repository.syncAllToCloud(onResult)
+    }
+
+    fun recordReportExport(format: String, recordCount: Int) {
+        repository.recordReportExport(format, recordCount)
     }
 
     fun registerAccount(
@@ -304,6 +357,13 @@ class DroporaViewModel(
                 ?: current.passwordHash
         )
         repository.updateSettings(next)
+        if (repository.firebaseService.isConfigured && !password.isNullOrBlank()) {
+            repository.firebaseService.signUpWithEmail(next.userName, next.userEmail, password) { res ->
+                if (res.isSuccess) {
+                    repository.syncAllToCloud()
+                }
+            }
+        }
         syncFromRepository()
     }
 
@@ -524,6 +584,9 @@ class DroporaViewModel(
             passwordHash = com.dropora.app.data.AuthValidator.hashPassword(newPassword)
         )
         repository.updateSettings(next)
+        if (repository.firebaseService.isConfigured) {
+            repository.firebaseService.sendPasswordResetEmail(normalizedEmail)
+        }
         syncFromRepository()
     }
 
@@ -575,7 +638,8 @@ class DroporaViewModel(
                 allocations = repository.allocations.value,
                 routeStops = repository.routeStops.value,
                 personalContacts = repository.personalContacts.value,
-                settings = repository.settings.value
+                settings = repository.settings.value,
+                firebaseSyncState = repository.syncState.value
             )
         }
     }

@@ -274,6 +274,15 @@ fun DroporaApp(
                             onOpenVolunteerManagement = { navController.navigate(Routes.VOLUNTEER_MANAGE) },
                             onOpenAllocations = { navController.navigate(Routes.ALLOCATIONS) },
                             onOpenReports = { navController.navigate(Routes.REPORTS) },
+                            onSyncCloud = {
+                                viewModel.syncAllToCloud { res ->
+                                    res.onSuccess {
+                                        showMessage("All 9 Dropora collections synced to Firebase!")
+                                    }.onFailure { err ->
+                                        showMessage(err.localizedMessage ?: "Firebase not configured yet")
+                                    }
+                                }
+                            },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -380,6 +389,15 @@ fun DroporaApp(
                         },
                         onOpenWelcome = onOpenWelcome,
                         onOpenReports = { navController.navigate(Routes.REPORTS) },
+                        onSyncCloud = {
+                            viewModel.syncAllToCloud { res ->
+                                res.onSuccess {
+                                    showMessage("All 9 Dropora collections synced to Firebase!")
+                                }.onFailure { err ->
+                                    showMessage(err.localizedMessage ?: "Firebase not configured yet")
+                                }
+                            }
+                        },
                         onSignOut = onSignOut,
                         modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                     )
@@ -448,7 +466,8 @@ fun DroporaApp(
                         uiState = uiState,
                         onBack = { navController.popBackStack() },
                         onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
-                        onShowMessage = ::showMessage
+                        onShowMessage = ::showMessage,
+                        onReportExported = viewModel::recordReportExport
                     )
                 }
 

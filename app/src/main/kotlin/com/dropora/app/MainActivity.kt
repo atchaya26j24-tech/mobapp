@@ -133,6 +133,16 @@ class MainActivity : ComponentActivity() {
                                     )
                                     stage = LaunchStage.MAIN
                                 },
+                                onSignInWithPassword = { email, password, rememberMe, role ->
+                                    loginInfoBanner = null
+                                    viewModel.signInWithCloud(
+                                        email = email,
+                                        password = password,
+                                        rememberMe = rememberMe,
+                                        role = role
+                                    )
+                                    stage = LaunchStage.MAIN
+                                },
                                 onContinueAsGuest = { role ->
                                     loginInfoBanner = null
                                     viewModel.signInAsGuest(role = role)

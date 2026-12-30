@@ -96,6 +96,7 @@ fun DeliveryReportsScreen(
     onBack: () -> Unit,
     onOpenDropDetail: (String) -> Unit,
     onShowMessage: (String) -> Unit,
+    onReportExported: (format: String, recordCount: Int) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -116,7 +117,10 @@ fun DeliveryReportsScreen(
         val csv = ReportsExporter.generateCsvReport(uiState.drops, uiState.reliefRequests, uiState.allocations)
         val fileName = ReportsExporter.buildCsvFileName(reportId)
         ReportsExporter.saveCsvToDownloads(context, fileName, csv)
-            .onSuccess { onShowMessage("CSV report saved to $it") }
+            .onSuccess {
+                onReportExported("CSV_DOWNLOAD", uiState.drops.size + uiState.reliefRequests.size + uiState.allocations.size)
+                onShowMessage("CSV report saved to $it")
+            }
             .onFailure { onShowMessage(it.localizedMessage ?: "Failed to save CSV") }
     }
 
@@ -124,6 +128,9 @@ fun DeliveryReportsScreen(
         val csv = ReportsExporter.generateCsvReport(uiState.drops, uiState.reliefRequests, uiState.allocations)
         val fileName = ReportsExporter.buildCsvFileName(reportId)
         ReportsExporter.shareCsv(context, reportId, fileName, csv)
+            .onSuccess {
+                onReportExported("CSV_SHARE", uiState.drops.size + uiState.reliefRequests.size + uiState.allocations.size)
+            }
             .onFailure { onShowMessage(it.localizedMessage ?: "Failed to share CSV") }
     }
 
@@ -131,6 +138,7 @@ fun DeliveryReportsScreen(
         val text = ReportsExporter.generateSummaryText(reportId, metrics)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("Dropora Report", text))
+        onReportExported("SUMMARY_COPY", uiState.drops.size + uiState.reliefRequests.size + uiState.allocations.size)
         onShowMessage("Report summary copied to clipboard")
     }
 

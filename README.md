@@ -37,6 +37,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **Live Delivery Status Tracking**: Real-time animated delivery tracking screen (`LIVE` pulsing beacon, moving courier marker on `GoogleMap` or animated vector live map fallback, live ETA/distance/speed telemetry strip, **Pause / Resume Live** simulation auto-advancing parcel milestones, courier **Call** & **Directions** buttons, and timestamped timeline) launched directly via **Track Live** inside Drop Details.
 - **Disaster Safety Guides & Emergency Contacts**: Offline-ready **Before / During / After** guides for 6 emergencies (`Flood`, `Cyclone`, `Earthquake`, `Fire`, `Heatwave`, `Medical`), interactive **Emergency Go-Bag Checklist**, urgent **Call 112** & **Share SOS Location** banner, official 24/7 helplines (`112`, `108`, `101`, `100`, `1070`, `1077`, `1098`, Dropora Relief Desk), and persisted **Personal Emergency Contacts**.
 - **Delivery History & Reports**: Executive report screen (`RPT-YYYYMMDD`) with live success rate, revenue, average fare, people helped, fulfillment donut chart, delivery tier bars, weekly completed bar chart, searchable chronological history ledger, **Save/Share CSV** spreadsheet export (`MediaStore.Downloads/Dropora` & `FileProvider`), and summary text copy.
+- **Firebase Integration (Auth, Cloud Firestore & Analytics)**: Connects all 9 Dropora feature domains (`users`, `drops`, `hubs`, `relief_requests`, `relief_resources`, `volunteers`, `allocations`, `route_stops`, `users/{uid}/emergency_contacts`, plus `reports_logs`) with offline-first caching, real-time Firestore listeners, write-through sync, Firebase Auth email/guest/reset hooks, Analytics event logging, `FirebaseSyncCard` status banners in Admin & Profile, and `firestore.rules`. Automatically runs in Local Mode until `app/google-services.json` is added.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
@@ -46,7 +47,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **UI**: Jetpack Compose + Material 3 (Compose BOM `2026.06.01`)
 - **Navigation**: Navigation Compose `2.9.7`
 - **State & Architecture**: MVVM with `ViewModel`, `StateFlow`, and `collectAsStateWithLifecycle`
-- **Persistence**: `SharedPreferences` + `kotlinx-serialization-json` `1.11.0`
+- **Persistence & Cloud**: `SharedPreferences` + `kotlinx-serialization-json` `1.11.0`, Firebase BoM `35.3.0` (`firebase-auth`, `firebase-firestore`, `firebase-analytics`)
 - **Build**: Gradle 9.5.0, Android Gradle Plugin 9.0.1, `compileSdk = 36`, `minSdk = 24`, JVM 17
 
 ## Project Structure
@@ -64,6 +65,8 @@ app/src/main/kotlin/com/dropora/app/
 │   ├── LiveTrackingEngine.kt # Courier GPS interpolation, ETA telemetry & milestone engine
 │   ├── SafetyData.kt         # Offline disaster safety guides, go-bag & emergency helplines
 │   ├── ReportsExporter.kt    # Report metrics aggregation, CSV generator & Downloads/Share export
+│   ├── FirebaseMapper.kt     # Pure-Kotlin Firestore collection constants & JSON↔Map mappers
+│   ├── FirebaseService.kt    # Safe Auth, Cloud Firestore real-time sync & Analytics wrapper
 │   ├── FareCalculator.kt     # Fare breakdown, tracking code generator, event templates
 │   ├── SampleData.kt         # Pre-seeded demo shipments and smart locker hubs
 │   └── DroporaRepository.kt  # StateFlow + SharedPreferences JSON persistence
@@ -71,7 +74,8 @@ app/src/main/kotlin/com/dropora/app/
     ├── DroporaApp.kt         # Scaffold, Bottom NavigationBar, FAB, NavHost
     ├── components/
     │   ├── DroporaComponents.kt
-    │   └── DashboardCharts.kt
+    │   ├── DashboardCharts.kt
+    │   └── FirebaseSyncCard.kt
     ├── screens/
     │   ├── SplashScreen.kt
     │   ├── WelcomeScreen.kt
@@ -128,3 +132,16 @@ MAPS_API_KEY=your_google_maps_android_api_key
 ```
 
 Without a key, the app still builds cleanly and renders the interactive Dropora GPS hub map preview with live coordinates, Haversine distances, and one-tap **Navigate / Maps App** handoff.
+
+### Firebase Setup (Optional for Live Cloud Sync)
+
+The project uses conditional `com.google.gms.google-services` application so it builds and runs in **Local Mode** out of the box. To connect your Firebase project:
+
+1. Create a project in [Firebase Console](https://console.firebase.google.com/) and register an Android app with package name `com.dropora.app`.
+2. Enable **Authentication** (Email/Password & Anonymous), **Cloud Firestore**, and **Google Analytics**.
+3. Download `google-services.json` and place it at `app/google-services.json` (git-ignored; see `app/google-services.json.template` for structure).
+4. Deploy the included security rules:
+   ```powershell
+   firebase deploy --only firestore:rules
+   ```
+5. Rebuild the app — `FirebaseSyncCard` in **Profile** and **Admin Dashboard** will automatically switch from `Local Mode` to real-time `Cloud Synced`.

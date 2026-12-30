@@ -75,6 +75,7 @@ import com.dropora.app.data.FareCalculator
 import com.dropora.app.data.UserRole
 import com.dropora.app.ui.components.ChartSegment
 import com.dropora.app.ui.components.DonutStatusChart
+import com.dropora.app.ui.components.FirebaseSyncCard
 import com.dropora.app.ui.components.RoleBadge
 import com.dropora.app.ui.components.StatCard
 import com.dropora.app.ui.components.StatusBadge
@@ -104,6 +105,7 @@ fun AdminScreen(
     onOpenVolunteerManagement: () -> Unit = {},
     onOpenAllocations: () -> Unit = {},
     onOpenReports: () -> Unit = {},
+    onSyncCloud: () -> Unit = {},
     onOpenDropDetail: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -533,6 +535,13 @@ fun AdminScreen(
                             }
                         }
                     }
+                }
+                // Firebase Cloud Sync Status
+                item {
+                    FirebaseSyncCard(
+                        syncState = uiState.firebaseSyncState,
+                        onSyncNow = onSyncCloud
+                    )
                 }
                 // Community Relief Requests Summary
                 if (uiState.reliefRequests.isNotEmpty()) {
