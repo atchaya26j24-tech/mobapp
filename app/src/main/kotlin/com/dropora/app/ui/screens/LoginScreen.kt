@@ -81,6 +81,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.dropora.app.data.AuthValidator
 import com.dropora.app.data.ThemeMode
+import com.dropora.app.data.UserRole
+import com.dropora.app.ui.components.RoleSelectorRow
 import com.dropora.app.ui.theme.CobaltBlue
 import com.dropora.app.ui.theme.DeepNavy
 import com.dropora.app.ui.theme.DroporaTheme
@@ -95,11 +97,12 @@ fun LoginScreen(
     themeMode: ThemeMode,
     initialEmail: String = "",
     initialRememberMe: Boolean = true,
+    initialRole: UserRole = UserRole.USER,
     infoBanner: String? = null,
     onBack: (() -> Unit)? = null,
     onVerifyPassword: (email: String, password: String) -> Boolean = { _, _ -> true },
-    onSignIn: (email: String, displayName: String?, rememberMe: Boolean) -> Unit,
-    onContinueAsGuest: () -> Unit,
+    onSignIn: (email: String, displayName: String?, rememberMe: Boolean, role: UserRole) -> Unit,
+    onContinueAsGuest: (role: UserRole) -> Unit,
     onOpenSignUp: () -> Unit = {},
     onOpenForgotPassword: (email: String) -> Unit = {},
     modifier: Modifier = Modifier
@@ -128,6 +131,7 @@ fun LoginScreen(
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var rememberMe by rememberSaveable { mutableStateOf(initialRememberMe) }
+    var selectedRole by rememberSaveable { mutableStateOf(initialRole) }
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
@@ -153,7 +157,7 @@ fun LoginScreen(
         scope.launch {
             delay(550)
             isLoading = false
-            onSignIn(email.trim(), null, rememberMe)
+            onSignIn(email.trim(), null, rememberMe, selectedRole)
         }
     }
 
@@ -288,6 +292,16 @@ fun LoginScreen(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = "Select Role",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                RoleSelectorRow(
+                    selectedRole = selectedRole,
+                    onSelectRole = { selectedRole = it }
                 )
 
                 AnimatedVisibility(visible = resetMessage != null) {
@@ -502,7 +516,8 @@ fun LoginScreen(
                             onSignIn(
                                 initialEmail.ifBlank { "atchaya@dropora.app" },
                                 null,
-                                true
+                                true,
+                                selectedRole
                             )
                         },
                         modifier = Modifier
@@ -519,7 +534,7 @@ fun LoginScreen(
                     }
 
                     OutlinedButton(
-                        onClick = onContinueAsGuest,
+                        onClick = { onContinueAsGuest(selectedRole) },
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
@@ -587,7 +602,7 @@ private fun LoginScreenPreview() {
             themeMode = ThemeMode.LIGHT,
             initialEmail = "atchaya@dropora.app",
             onBack = {},
-            onSignIn = { _, _, _ -> },
+            onSignIn = { _, _, _, _ -> },
             onContinueAsGuest = {}
         )
     }

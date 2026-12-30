@@ -12,6 +12,7 @@ import com.dropora.app.data.DropStatus
 import com.dropora.app.data.DroporaRepository
 import com.dropora.app.data.PackageSize
 import com.dropora.app.data.ThemeMode
+import com.dropora.app.data.UserRole
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +26,7 @@ data class CreateDropPrefill(
 data class DroporaUiState(
     val drops: List<DropItem> = emptyList(),
     val hubs: List<DropHub> = emptyList(),
+    val volunteerRoster: List<String> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val searchQuery: String = "",
     val selectedFilter: DropFilter = DropFilter.ALL,
@@ -45,6 +47,17 @@ data class DroporaUiState(
 
     val totalSpent: Double
         get() = drops.filter { it.status != DropStatus.CANCELLED }.sumOf { it.fareUsd }
+
+    val unassignedActiveDrops: List<DropItem>
+        get() = drops.filter { it.status.isActive && it.assignedVolunteer == null }
+
+    val myVolunteerDrops: List<DropItem>
+        get() = drops.filter {
+            it.assignedVolunteer.equals(settings.userName, ignoreCase = true)
+        }
+
+    val openHubsCount: Int
+        get() = hubs.count { it.isOpenNow }
 
     val filteredDrops: List<DropItem>
         get() {
@@ -85,7 +98,8 @@ class DroporaViewModel(
     private val _uiState = MutableStateFlow(
         DroporaUiState(
             drops = repository.drops.value,
-            hubs = repository.hubs,
+            hubs = repository.hubs.value,
+            volunteerRoster = repository.volunteerRoster,
             settings = repository.settings.value
         )
     )
@@ -188,7 +202,12 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
-    fun signIn(email: String, displayName: String? = null, rememberMe: Boolean = true) {
+    fun signIn(
+        email: String,
+        displayName: String? = null,
+        rememberMe: Boolean = true,
+        role: UserRole = _uiState.value.settings.role
+    ) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }
         val resolvedName = displayName?.trim()?.ifEmpty { null }
@@ -202,17 +221,19 @@ class DroporaViewModel(
             userEmail = normalizedEmail,
             hasSeenWelcome = true,
             isLoggedIn = true,
-            rememberMe = rememberMe
+            rememberMe = rememberMe,
+            role = role
         )
         repository.updateSettings(next)
         syncFromRepository()
     }
 
-    fun signInAsGuest() {
+    fun signInAsGuest(role: UserRole = UserRole.USER) {
         val current = _uiState.value.settings
         val next = current.copy(
             hasSeenWelcome = true,
-            isLoggedIn = true
+            isLoggedIn = true,
+            role = role
         )
         repository.updateSettings(next)
         syncFromRepository()
@@ -224,7 +245,13 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
-    fun registerAccount(fullName: String, email: String, phone: String, password: String? = null) {
+    fun registerAccount(
+        fullName: String,
+        email: String,
+        phone: String,
+        password: String? = null,
+        role: UserRole = UserRole.USER
+    ) {
         val current = _uiState.value.settings
         val next = current.copy(
             userName = fullName.trim().ifEmpty { current.userName },
@@ -233,10 +260,43 @@ class DroporaViewModel(
             hasSeenWelcome = true,
             isLoggedIn = true,
             rememberMe = true,
+            role = role,
             passwordHash = password?.let { com.dropora.app.data.AuthValidator.hashPassword(it) }
                 ?: current.passwordHash
         )
         repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun setRole(role: UserRole) {
+        val next = _uiState.value.settings.copy(role = role)
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun claimDrop(dropId: String) {
+        val volunteerName = _uiState.value.settings.userName
+        repository.assignVolunteer(dropId, volunteerName)
+        syncFromRepository()
+    }
+
+    fun releaseDrop(dropId: String) {
+        repository.assignVolunteer(dropId, null)
+        syncFromRepository()
+    }
+
+    fun assignVolunteer(dropId: String, volunteerName: String?) {
+        repository.assignVolunteer(dropId, volunteerName)
+        syncFromRepository()
+    }
+
+    fun toggleHubOpen(hubId: String) {
+        repository.toggleHubOpen(hubId)
+        syncFromRepository()
+    }
+
+    fun adjustHubLockers(hubId: String, delta: Int) {
+        repository.adjustHubLockers(hubId, delta)
         syncFromRepository()
     }
 
@@ -291,6 +351,7 @@ class DroporaViewModel(
         _uiState.update {
             it.copy(
                 drops = repository.drops.value,
+                hubs = repository.hubs.value,
                 settings = repository.settings.value
             )
         }

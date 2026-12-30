@@ -62,6 +62,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dropora.app.data.FareCalculator
 import com.dropora.app.data.ThemeMode
+import com.dropora.app.data.UserRole
+import com.dropora.app.ui.components.RoleBadge
+import com.dropora.app.ui.components.RoleSelectorRow
 import com.dropora.app.ui.components.StatCard
 import com.dropora.app.ui.theme.CobaltBlue
 import com.dropora.app.ui.theme.DeepNavy
@@ -75,6 +78,7 @@ import com.dropora.app.ui.viewmodel.DroporaUiState
 fun ProfileScreen(
     uiState: DroporaUiState,
     onSelectTheme: (ThemeMode) -> Unit,
+    onSelectRole: (UserRole) -> Unit = {},
     onToggleNotifications: (Boolean) -> Unit,
     onEditProfile: () -> Unit,
     onResetDemoData: () -> Unit,
@@ -189,6 +193,7 @@ fun ProfileScreen(
                                     )
                                 }
                             }
+                            RoleBadge(role = settings.role)
                         }
                     }
 
@@ -288,6 +293,38 @@ fun ProfileScreen(
                         icon = Icons.Rounded.AttachMoney,
                         tint = StatusInTransit,
                         modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        // Role Switcher Card (Demo-friendly switcher for Sender / Volunteer / Admin)
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Account Role",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        RoleBadge(role = settings.role)
+                    }
+                    RoleSelectorRow(
+                        selectedRole = settings.role,
+                        onSelectRole = onSelectRole
                     )
                 }
             }

@@ -25,6 +25,7 @@ object SampleData {
                 status = DropStatus.OUT_FOR_DELIVERY,
                 etaText = "Today · 2:45 PM",
                 createdAtMillis = nowMillis - 5 * hour,
+                assignedVolunteer = "Priya S.",
                 events = listOf(
                     TrackingEvent(
                         DropStatus.OUT_FOR_DELIVERY,

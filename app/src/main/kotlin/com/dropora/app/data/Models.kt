@@ -61,6 +61,17 @@ enum class ThemeMode(val label: String) {
 }
 
 @Serializable
+enum class UserRole(
+    val label: String,
+    val badgeLabel: String,
+    val description: String
+) {
+    USER("Sender", "SENDER", "Book parcels & track deliveries"),
+    VOLUNTEER("Volunteer", "VOLUNTEER", "Claim pickups & complete drops"),
+    ADMIN("Admin", "ADMIN", "Manage orders, hubs & volunteers")
+}
+
+@Serializable
 data class TrackingEvent(
     val status: DropStatus,
     val title: String,
@@ -89,7 +100,8 @@ data class DropItem(
     val status: DropStatus,
     val etaText: String,
     val createdAtMillis: Long,
-    val events: List<TrackingEvent>
+    val events: List<TrackingEvent>,
+    val assignedVolunteer: String? = null
 )
 
 @Serializable
@@ -116,6 +128,7 @@ data class AppSettings(
     val city: String = "Chennai",
     val memberSince: String = "Dec 2026",
     val avatarColorIndex: Int = 0,
+    val role: UserRole = UserRole.USER,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val notificationsEnabled: Boolean = true,
     val hasSeenWelcome: Boolean = false,

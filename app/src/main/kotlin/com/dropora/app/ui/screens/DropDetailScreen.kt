@@ -251,6 +251,15 @@ fun DropDetailScreen(
                         label = "Phone",
                         value = drop.recipientPhone
                     )
+                    if (!drop.assignedVolunteer.isNullOrBlank()) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        DetailInfoRow(
+                            icon = Icons.Rounded.Person,
+                            label = "Assigned Volunteer",
+                            value = drop.assignedVolunteer,
+                            iconTint = SunsetOrange
+                        )
+                    }
                 }
             }
 

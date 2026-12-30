@@ -4,6 +4,7 @@ import com.dropora.app.data.AppSettings
 import com.dropora.app.data.DropItem
 import com.dropora.app.data.SampleData
 import com.dropora.app.data.ThemeMode
+import com.dropora.app.data.UserRole
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -26,6 +27,7 @@ class DroporaModelsTest {
         assertEquals(initial.size, decoded.size)
         assertEquals(initial.first().trackingCode, decoded.first().trackingCode)
         assertEquals(initial.first().events.size, decoded.first().events.size)
+        assertEquals("Priya S.", decoded.first().assignedVolunteer)
     }
 
     @Test
@@ -36,6 +38,7 @@ class DroporaModelsTest {
             city = "Bengaluru",
             memberSince = "Jan 2026",
             avatarColorIndex = 2,
+            role = UserRole.VOLUNTEER,
             themeMode = ThemeMode.DARK,
             notificationsEnabled = false,
             hasSeenWelcome = true,
@@ -49,6 +52,15 @@ class DroporaModelsTest {
         assertEquals(false, AppSettings().hasSeenWelcome)
         assertEquals(false, AppSettings().isLoggedIn)
         assertEquals(0, AppSettings().avatarColorIndex)
+        assertEquals(UserRole.USER, AppSettings().role)
+    }
+
+    @Test
+    fun userRole_containsAdminVolunteerAndUser() {
+        assertEquals(3, UserRole.entries.size)
+        assertTrue(UserRole.entries.contains(UserRole.ADMIN))
+        assertTrue(UserRole.entries.contains(UserRole.VOLUNTEER))
+        assertTrue(UserRole.entries.contains(UserRole.USER))
     }
 
     @Test

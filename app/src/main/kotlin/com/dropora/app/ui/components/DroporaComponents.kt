@@ -20,13 +20,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,8 +53,10 @@ import com.dropora.app.data.DropItem
 import com.dropora.app.data.DropStatus
 import com.dropora.app.data.FareCalculator
 import com.dropora.app.data.TrackingEvent
+import com.dropora.app.data.UserRole
 import com.dropora.app.ui.theme.BurntOrange
 import com.dropora.app.ui.theme.CobaltBlue
+import com.dropora.app.ui.theme.DeepNavy
 import com.dropora.app.ui.theme.OrangeContainerLight
 import com.dropora.app.ui.theme.RoyalBlue
 import com.dropora.app.ui.theme.StatusCancelled
@@ -115,6 +120,106 @@ fun DroporaBrandMark(modifier: Modifier = Modifier) {
                 color = SunsetOrange
             )
         }
+    }
+}
+
+fun roleColor(role: UserRole): Color = when (role) {
+    UserRole.USER -> RoyalBlue
+    UserRole.VOLUNTEER -> SunsetOrange
+    UserRole.ADMIN -> DeepNavy
+}
+
+fun roleIcon(role: UserRole): ImageVector = when (role) {
+    UserRole.USER -> Icons.Rounded.Person
+    UserRole.VOLUNTEER -> Icons.Rounded.VolunteerActivism
+    UserRole.ADMIN -> Icons.Rounded.AdminPanelSettings
+}
+
+@Composable
+fun RoleBadge(
+    role: UserRole,
+    modifier: Modifier = Modifier
+) {
+    val accent = roleColor(role)
+    Surface(
+        modifier = modifier,
+        color = if (role == UserRole.ADMIN) accent else accent.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Icon(
+                imageVector = roleIcon(role),
+                contentDescription = role.label,
+                tint = if (role == UserRole.ADMIN) Color.White else accent,
+                modifier = Modifier.size(13.dp)
+            )
+            Text(
+                text = role.badgeLabel,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (role == UserRole.ADMIN) Color.White else accent
+            )
+        }
+    }
+}
+
+@Composable
+fun RoleSelectorRow(
+    selectedRole: UserRole,
+    onSelectRole: (UserRole) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            UserRole.entries.forEach { role ->
+                val selected = role == selectedRole
+                val accent = roleColor(role)
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelectRole(role) },
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (selected) accent else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    border = BorderStroke(
+                        width = if (selected) 1.5.dp else 1.dp,
+                        color = if (selected) accent else MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = roleIcon(role),
+                            contentDescription = role.label,
+                            tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = role.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+        Text(
+            text = selectedRole.description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

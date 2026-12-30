@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,6 +40,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.dropora.app.data.UserRole
+import com.dropora.app.ui.screens.AdminScreen
 import com.dropora.app.ui.screens.CreateDropScreen
 import com.dropora.app.ui.screens.DropDetailScreen
 import com.dropora.app.ui.screens.DropsScreen
@@ -45,6 +49,7 @@ import com.dropora.app.ui.screens.EditProfileScreen
 import com.dropora.app.ui.screens.HomeScreen
 import com.dropora.app.ui.screens.HubsScreen
 import com.dropora.app.ui.screens.ProfileScreen
+import com.dropora.app.ui.screens.VolunteerScreen
 import com.dropora.app.ui.viewmodel.DroporaViewModel
 import kotlinx.coroutines.launch
 
@@ -83,8 +88,15 @@ fun DroporaApp(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = currentRoute in bottomTabs.map { it.route }
-    val showFab = currentRoute == Routes.HOME || currentRoute == Routes.DROPS
+    val activeRole = uiState.settings.role
+    val roleHomeTab = when (activeRole) {
+        UserRole.USER -> BottomTab(Routes.HOME, "Home", Icons.Rounded.Home)
+        UserRole.VOLUNTEER -> BottomTab(Routes.HOME, "Tasks", Icons.Rounded.VolunteerActivism)
+        UserRole.ADMIN -> BottomTab(Routes.HOME, "Admin", Icons.Rounded.AdminPanelSettings)
+    }
+    val roleBottomTabs = listOf(roleHomeTab) + bottomTabs.drop(1)
+    val showBottomBar = currentRoute in roleBottomTabs.map { it.route }
+    val showFab = (currentRoute == Routes.HOME && activeRole == UserRole.USER) || currentRoute == Routes.DROPS
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -132,7 +144,7 @@ fun DroporaApp(
                         containerColor = MaterialTheme.colorScheme.surface,
                         tonalElevation = 0.dp
                     ) {
-                        bottomTabs.forEach { tab ->
+                        roleBottomTabs.forEach { tab ->
                             val selected = currentRoute == tab.route
                             NavigationBarItem(
                                 selected = selected,
@@ -163,25 +175,69 @@ fun DroporaApp(
                 startDestination = Routes.HOME
             ) {
                 composable(Routes.HOME) {
-                    HomeScreen(
-                        uiState = uiState,
-                        onCreateDrop = {
-                            viewModel.clearPrefill()
-                            navController.navigate(Routes.CREATE)
-                        },
-                        onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
-                        onOpenDropsTab = { navigateToTab(Routes.DROPS) },
-                        onOpenHubsTab = { navigateToTab(Routes.HUBS) },
-                        onTrackLookup = { code ->
-                            val found = viewModel.findByTrackingCode(code)
-                            if (found != null) {
-                                navController.navigate(Routes.detail(found.id))
-                            } else {
-                                showMessage("No parcel found matching \"$code\"")
-                            }
-                        },
-                        modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
-                    )
+                    when (activeRole) {
+                        UserRole.USER -> HomeScreen(
+                            uiState = uiState,
+                            onCreateDrop = {
+                                viewModel.clearPrefill()
+                                navController.navigate(Routes.CREATE)
+                            },
+                            onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
+                            onOpenDropsTab = { navigateToTab(Routes.DROPS) },
+                            onOpenHubsTab = { navigateToTab(Routes.HUBS) },
+                            onTrackLookup = { code ->
+                                val found = viewModel.findByTrackingCode(code)
+                                if (found != null) {
+                                    navController.navigate(Routes.detail(found.id))
+                                } else {
+                                    showMessage("No parcel found matching \"$code\"")
+                                }
+                            },
+                            modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                        )
+                        UserRole.VOLUNTEER -> VolunteerScreen(
+                            uiState = uiState,
+                            onClaimDrop = { id ->
+                                viewModel.claimDrop(id)
+                                showMessage("Pickup claimed! Added to My Tasks")
+                            },
+                            onReleaseDrop = { id ->
+                                viewModel.releaseDrop(id)
+                                showMessage("Pickup released back to pool")
+                            },
+                            onAdvanceStatus = { id ->
+                                val updated = viewModel.advanceDropStatus(id)
+                                if (updated != null) {
+                                    showMessage("Updated to ${updated.status.label}")
+                                }
+                            },
+                            onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
+                            modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                        )
+                        UserRole.ADMIN -> AdminScreen(
+                            uiState = uiState,
+                            onAssignVolunteer = { id, volunteer ->
+                                viewModel.assignVolunteer(id, volunteer)
+                                showMessage(
+                                    if (volunteer != null) "Assigned to $volunteer"
+                                    else "Volunteer unassigned"
+                                )
+                            },
+                            onAdvanceStatus = { id ->
+                                val updated = viewModel.advanceDropStatus(id)
+                                if (updated != null) {
+                                    showMessage("Updated to ${updated.status.label}")
+                                }
+                            },
+                            onToggleHubOpen = { hubId ->
+                                viewModel.toggleHubOpen(hubId)
+                                showMessage("Hub availability updated")
+                            },
+                            onAdjustHubLockers = viewModel::adjustHubLockers,
+                            onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
+                            modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                        )
+                    }
                 }
 
                 composable(Routes.DROPS) {
@@ -218,6 +274,10 @@ fun DroporaApp(
                     ProfileScreen(
                         uiState = uiState,
                         onSelectTheme = viewModel::updateThemeMode,
+                        onSelectRole = { role ->
+                            viewModel.setRole(role)
+                            showMessage("Switched to ${role.label} role")
+                        },
                         onToggleNotifications = viewModel::toggleNotifications,
                         onEditProfile = { navController.navigate(Routes.EDIT_PROFILE) },
                         onResetDemoData = {

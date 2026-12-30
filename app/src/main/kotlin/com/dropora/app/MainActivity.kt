@@ -119,21 +119,23 @@ class MainActivity : ComponentActivity() {
                                 themeMode = uiState.settings.themeMode,
                                 initialEmail = uiState.settings.userEmail,
                                 initialRememberMe = uiState.settings.rememberMe,
+                                initialRole = uiState.settings.role,
                                 infoBanner = loginInfoBanner,
                                 onBack = { stage = LaunchStage.WELCOME },
                                 onVerifyPassword = viewModel::verifyStoredPassword,
-                                onSignIn = { email, displayName, rememberMe ->
+                                onSignIn = { email, displayName, rememberMe, role ->
                                     loginInfoBanner = null
                                     viewModel.signIn(
                                         email = email,
                                         displayName = displayName,
-                                        rememberMe = rememberMe
+                                        rememberMe = rememberMe,
+                                        role = role
                                     )
                                     stage = LaunchStage.MAIN
                                 },
-                                onContinueAsGuest = {
+                                onContinueAsGuest = { role ->
                                     loginInfoBanner = null
-                                    viewModel.signInAsGuest()
+                                    viewModel.signInAsGuest(role = role)
                                     stage = LaunchStage.MAIN
                                 },
                                 onOpenSignUp = {
@@ -151,13 +153,14 @@ class MainActivity : ComponentActivity() {
                             SignUpScreen(
                                 themeMode = uiState.settings.themeMode,
                                 onBackToLogin = { stage = LaunchStage.LOGIN },
-                                onAccountCreated = { fullName, email, phone, password ->
+                                onAccountCreated = { fullName, email, phone, password, role ->
                                     loginInfoBanner = null
                                     viewModel.registerAccount(
                                         fullName = fullName,
                                         email = email,
                                         phone = phone,
-                                        password = password
+                                        password = password,
+                                        role = role
                                     )
                                     stage = LaunchStage.MAIN
                                 }

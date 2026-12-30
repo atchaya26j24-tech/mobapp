@@ -26,7 +26,15 @@ class DroporaRepository(context: Context) {
     private val _settings = MutableStateFlow(loadSettings())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
-    val hubs: List<DropHub> = SampleData.hubs
+    private val _hubs = MutableStateFlow(loadHubs())
+    val hubs: StateFlow<List<DropHub>> = _hubs.asStateFlow()
+
+    val volunteerRoster: List<String> = listOf(
+        "Priya S.",
+        "Arjun Nair",
+        "Deepak Kumar",
+        "Kavya Menon"
+    )
 
     fun createDrop(
         title: String,
@@ -148,6 +156,39 @@ class DroporaRepository(context: Context) {
         persistDrops(updated)
     }
 
+    fun assignVolunteer(dropId: String, volunteerName: String?) {
+        val updated = _drops.value.map { item ->
+            if (item.id == dropId) {
+                item.copy(assignedVolunteer = volunteerName)
+            } else {
+                item
+            }
+        }
+        _drops.value = updated
+        persistDrops(updated)
+    }
+
+    fun toggleHubOpen(hubId: String) {
+        val updated = _hubs.value.map { hub ->
+            if (hub.id == hubId) hub.copy(isOpenNow = !hub.isOpenNow) else hub
+        }
+        _hubs.value = updated
+        persistHubs(updated)
+    }
+
+    fun adjustHubLockers(hubId: String, delta: Int) {
+        val updated = _hubs.value.map { hub ->
+            if (hub.id == hubId) {
+                val nextCount = (hub.availableLockers + delta).coerceIn(0, hub.totalLockers)
+                hub.copy(availableLockers = nextCount)
+            } else {
+                hub
+            }
+        }
+        _hubs.value = updated
+        persistHubs(updated)
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null
@@ -166,6 +207,8 @@ class DroporaRepository(context: Context) {
         val seeded = SampleData.initialDrops()
         _drops.value = seeded
         persistDrops(seeded)
+        _hubs.value = SampleData.hubs
+        persistHubs(SampleData.hubs)
     }
 
     private fun generateUniqueTrackingCode(): String {
@@ -208,9 +251,23 @@ class DroporaRepository(context: Context) {
         }
     }
 
+    private fun loadHubs(): List<DropHub> {
+        val raw = prefs.getString(KEY_HUBS, null) ?: return SampleData.hubs
+        return runCatching { json.decodeFromString<List<DropHub>>(raw) }
+            .getOrElse { SampleData.hubs }
+    }
+
+    private fun persistHubs(hubs: List<DropHub>) {
+        runCatching {
+            val encoded = json.encodeToString(hubs)
+            prefs.edit().putString(KEY_HUBS, encoded).apply()
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "dropora_prefs"
         private const val KEY_DROPS = "drops_json"
         private const val KEY_SETTINGS = "settings_json"
+        private const val KEY_HUBS = "hubs_json"
     }
 }

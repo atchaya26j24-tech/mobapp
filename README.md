@@ -22,6 +22,11 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **Live Tracking & Drop Details**: Copyable tracking code, route summary, package specifications, full vertical tracking timeline, one-tap status progression (`Order Placed` → `Picked Up` → `In Transit` → `Out for Delivery` → `Delivered`), and cancel/delete confirmation dialogs.
 - **Drops History**: Searchable shipments list with status filter chips (`All`, `Active`, `In Transit`, `Delivered`, `Cancelled`) and sorting (`Newest`, `Highest Fare`, `Progress`).
 - **Smart Locker Hubs**: Nearby Dropora hub directory with search, "Open now" filter, locker availability bars, service tags, and quick "Set Pickup" / "Set Drop" handoff to the booking form.
+- **Role-Based Access (Sender, Volunteer & Admin)**:
+  - **Sender (`USER`)**: Home dashboard, create drops, track shipments, browse hubs.
+  - **Volunteer (`VOLUNTEER`)**: Dedicated **Volunteer Hub** (`Tasks` tab) to claim/release unassigned pickups, advance delivery status, and track completed courier points.
+  - **Admin (`ADMIN`)**: Dedicated **Admin Console** (`Admin` tab) with network KPIs, order assignment/reassignment to volunteers, hub Open/Closed & locker availability controls, status breakdown bars, and active volunteer roster.
+  - Selectable on **Login** & **Sign Up**, and instantly switchable from **Profile → Account Role**.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
@@ -60,6 +65,8 @@ app/src/main/kotlin/com/dropora/app/
     │   ├── CreateDropScreen.kt
     │   ├── DropDetailScreen.kt
     │   ├── HubsScreen.kt
+    │   ├── VolunteerScreen.kt
+    │   ├── AdminScreen.kt
     │   ├── ProfileScreen.kt
     │   └── EditProfileScreen.kt
     ├── theme/

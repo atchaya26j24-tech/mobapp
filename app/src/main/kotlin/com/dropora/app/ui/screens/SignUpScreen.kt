@@ -82,6 +82,8 @@ import androidx.core.view.WindowCompat
 import com.dropora.app.data.AuthValidator
 import com.dropora.app.data.PasswordStrength
 import com.dropora.app.data.ThemeMode
+import com.dropora.app.data.UserRole
+import com.dropora.app.ui.components.RoleSelectorRow
 import com.dropora.app.ui.theme.CobaltBlue
 import com.dropora.app.ui.theme.DeepNavy
 import com.dropora.app.ui.theme.DroporaTheme
@@ -96,7 +98,7 @@ import kotlinx.coroutines.launch
 fun SignUpScreen(
     themeMode: ThemeMode,
     onBackToLogin: () -> Unit,
-    onAccountCreated: (fullName: String, email: String, phone: String, password: String) -> Unit,
+    onAccountCreated: (fullName: String, email: String, phone: String, password: String, role: UserRole) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Crisp white status bar icons over the Deep Navy hero top
@@ -127,6 +129,7 @@ fun SignUpScreen(
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var confirmVisible by rememberSaveable { mutableStateOf(false) }
     var acceptedTerms by rememberSaveable { mutableStateOf(false) }
+    var selectedRole by rememberSaveable { mutableStateOf(UserRole.USER) }
 
     var nameError by remember { mutableStateOf<String?>(null) }
     var emailError by remember { mutableStateOf<String?>(null) }
@@ -168,7 +171,7 @@ fun SignUpScreen(
         scope.launch {
             delay(550)
             isLoading = false
-            onAccountCreated(fullName.trim(), email.trim(), phone.trim(), password)
+            onAccountCreated(fullName.trim(), email.trim(), phone.trim(), password, selectedRole)
         }
     }
 
@@ -299,6 +302,16 @@ fun SignUpScreen(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Text(
+                    text = "Choose Account Role",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                RoleSelectorRow(
+                    selectedRole = selectedRole,
+                    onSelectRole = { selectedRole = it }
                 )
 
                 // Full Name
@@ -640,7 +653,7 @@ private fun SignUpScreenPreview() {
         SignUpScreen(
             themeMode = ThemeMode.LIGHT,
             onBackToLogin = {},
-            onAccountCreated = { _, _, _, _ -> }
+            onAccountCreated = { _, _, _, _, _ -> }
         )
     }
 }
