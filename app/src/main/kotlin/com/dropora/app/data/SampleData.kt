@@ -251,7 +251,9 @@ object SampleData {
             availableLockers = 18,
             totalLockers = 24,
             services = listOf("24/7 Lockers", "Express Drop", "Packaging"),
-            isOpenNow = true
+            isOpenNow = true,
+            latitude = 13.0418,
+            longitude = 80.2341
         ),
         DropHub(
             id = "hub-2",
@@ -263,7 +265,9 @@ object SampleData {
             availableLockers = 9,
             totalLockers = 16,
             services = listOf("Self Check-in", "EV Dispatch", "QR Scan"),
-            isOpenNow = true
+            isOpenNow = true,
+            latitude = 13.0067,
+            longitude = 80.2565
         ),
         DropHub(
             id = "hub-3",
@@ -275,7 +279,9 @@ object SampleData {
             availableLockers = 12,
             totalLockers = 20,
             services = listOf("Same-day Cutoff", "Cold Pack", "Returns"),
-            isOpenNow = true
+            isOpenNow = true,
+            latitude = 12.9716,
+            longitude = 80.2432
         ),
         DropHub(
             id = "hub-4",
@@ -287,7 +293,9 @@ object SampleData {
             availableLockers = 31,
             totalLockers = 40,
             services = listOf("Heavy Cargo", "Intercity Hub", "Insurance Desk"),
-            isOpenNow = true
+            isOpenNow = true,
+            latitude = 13.0067,
+            longitude = 80.2206
         ),
         DropHub(
             id = "hub-5",
@@ -299,7 +307,9 @@ object SampleData {
             availableLockers = 0,
             totalLockers = 12,
             services = listOf("Returns", "Label Print"),
-            isOpenNow = false
+            isOpenNow = false,
+            latitude = 12.9756,
+            longitude = 80.2207
         )
     )
 

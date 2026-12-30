@@ -44,6 +44,7 @@ import com.dropora.app.data.UserRole
 import com.dropora.app.ui.screens.AdminScreen
 import com.dropora.app.ui.screens.CreateDropScreen
 import com.dropora.app.ui.screens.DropDetailScreen
+import com.dropora.app.ui.screens.DropMapScreen
 import com.dropora.app.ui.screens.DropsScreen
 import com.dropora.app.ui.screens.EditProfileScreen
 import com.dropora.app.ui.screens.HomeScreen
@@ -71,6 +72,7 @@ private object Routes {
     const val RELIEF_RESOURCES = "relief_resources"
     const val VOLUNTEER_MANAGE = "volunteer_manage"
     const val ALLOCATIONS = "allocations"
+    const val MAP = "map"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -290,7 +292,23 @@ fun DroporaApp(
                             viewModel.setPrefill(dropAddress = hub.address)
                             navController.navigate(Routes.CREATE)
                         },
+                        onOpenMap = { navController.navigate(Routes.MAP) },
                         modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                    )
+                }
+
+                composable(Routes.MAP) {
+                    DropMapScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onUseAsPickup = { hub ->
+                            viewModel.setPrefill(pickupAddress = hub.address)
+                            navController.navigate(Routes.CREATE)
+                        },
+                        onUseAsDrop = { hub ->
+                            viewModel.setPrefill(dropAddress = hub.address)
+                            navController.navigate(Routes.CREATE)
+                        }
                     )
                 }
 

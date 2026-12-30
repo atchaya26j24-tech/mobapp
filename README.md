@@ -31,6 +31,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **Relief Resource Management**: Full inventory screen tracking emergency supply stock (`SKU`, hub location, capacity bars, `In Stock` / `Low Stock` / `Out of Stock` alerts), search, category & low-stock filters, `-10 / -1 / +1 / +10` stock adjustments, Add Resource dialog, Admin delete controls, and local JSON persistence.
 - **Volunteer Management**: Dedicated Admin roster screen with KPIs (`Total`, `On Duty`, `Ready`, `Verified`), search, status & Verified filters, live active task counts across parcels and relief requests, inline status switching (`Available` / `On Delivery` / `Off Duty`), verification toggle, Add Volunteer dialog, remove confirmation, and local JSON persistence.
 - **Relief Material Allocation**: Links inventory resources directly to open relief requests and volunteer couriers (`ALC-XXXXXX`), automatically deducts stock upon allocation, shows live remaining-stock preview, tracks 3-step delivery status (`Allocated → Dispatched → Delivered`), refunds stock automatically if deleted before dispatch, and persists to `SharedPreferences` JSON.
+- **Google Maps & Live GPS**: Integrated `maps-compose`, `play-services-maps`, and `play-services-location` (`FusedLocationProviderClient`) with runtime permissions, live GPS coordinate tracking, Haversine distance calculations to Dropora hubs, interactive **Live Map & GPS** screen (real Google Maps tiles when `MAPS_API_KEY` is configured, interactive vector GPS preview fallback otherwise), one-tap Google Maps navigation intents, and **Use My GPS Location** in Create Drop.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
@@ -51,6 +52,7 @@ app/src/main/kotlin/com/dropora/app/
 ├── data/
 │   ├── Models.kt             # DropItem, DropStatus, DropHub, AppSettings, enums
 │   ├── AuthValidator.kt      # Login email/password validation & display name helper
+│   ├── LocationHelper.kt     # Fused GPS, Haversine distance & Google Maps intent helpers
 │   ├── FareCalculator.kt     # Fare breakdown, tracking code generator, event templates
 │   ├── SampleData.kt         # Pre-seeded demo shipments and smart locker hubs
 │   └── DroporaRepository.kt  # StateFlow + SharedPreferences JSON persistence
@@ -78,7 +80,8 @@ app/src/main/kotlin/com/dropora/app/
     │   ├── ReliefManagementScreen.kt
     │   ├── ReliefResourceScreen.kt
     │   ├── VolunteerManagementScreen.kt
-    │   └── MaterialAllocationScreen.kt
+    │   ├── MaterialAllocationScreen.kt
+    │   └── DropMapScreen.kt
     ├── theme/
     │   ├── Color.kt
     │   ├── Theme.kt
@@ -99,3 +102,13 @@ app/src/main/kotlin/com/dropora/app/
 
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 Open the folder in **Android Studio** to run directly on an emulator or physical device.
+
+### Google Maps API Key Setup (Optional for Live Tiles)
+
+Add your key to `local.properties` (git-ignored) or set the `MAPS_API_KEY` environment variable:
+
+```properties
+MAPS_API_KEY=your_google_maps_android_api_key
+```
+
+Without a key, the app still builds cleanly and renders the interactive Dropora GPS hub map preview with live coordinates, Haversine distances, and one-tap **Navigate / Maps App** handoff.

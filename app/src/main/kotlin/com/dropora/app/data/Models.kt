@@ -115,7 +115,9 @@ data class DropHub(
     val availableLockers: Int,
     val totalLockers: Int,
     val services: List<String>,
-    val isOpenNow: Boolean
+    val isOpenNow: Boolean,
+    val latitude: Double = 13.0418,
+    val longitude: Double = 80.2341
 )
 
 @Serializable

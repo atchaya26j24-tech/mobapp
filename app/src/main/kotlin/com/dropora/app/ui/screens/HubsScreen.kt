@@ -19,7 +19,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Button
@@ -46,9 +48,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dropora.app.data.DropHub
+import com.dropora.app.data.LocationHelper
 import com.dropora.app.ui.theme.StatusCancelled
 import com.dropora.app.ui.theme.StatusDelivered
 import com.dropora.app.ui.theme.SunsetOrange
@@ -60,8 +64,10 @@ fun HubsScreen(
     uiState: DroporaUiState,
     onUseAsPickup: (DropHub) -> Unit,
     onUseAsDrop: (DropHub) -> Unit,
+    onOpenMap: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     var openNowOnly by rememberSaveable { mutableStateOf(false) }
 
@@ -85,16 +91,39 @@ fun HubsScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column {
-                Text(
-                    text = "Drop Hubs",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Text(
-                    text = "${hubs.size} nearby smart locker & express stations",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Drop Hubs",
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                    Text(
+                        text = "${hubs.size} nearby smart locker & express stations",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Button(
+                    onClick = onOpenMap,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SunsetOrange,
+                        contentColor = Color.White
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Map,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text("Live Map", style = MaterialTheme.typography.labelMedium)
+                }
             }
 
             OutlinedTextField(
@@ -134,7 +163,15 @@ fun HubsScreen(
                 HubCard(
                     hub = hub,
                     onUseAsPickup = { onUseAsPickup(hub) },
-                    onUseAsDrop = { onUseAsDrop(hub) }
+                    onUseAsDrop = { onUseAsDrop(hub) },
+                    onNavigate = {
+                        LocationHelper.openInGoogleMaps(
+                            context,
+                            hub.latitude,
+                            hub.longitude,
+                            hub.name
+                        )
+                    }
                 )
             }
         }
@@ -145,7 +182,8 @@ fun HubsScreen(
 private fun HubCard(
     hub: DropHub,
     onUseAsPickup: () -> Unit,
-    onUseAsDrop: () -> Unit
+    onUseAsDrop: () -> Unit,
+    onNavigate: () -> Unit = {}
 ) {
     val openColor = if (hub.isOpenNow) StatusDelivered else StatusCancelled
     val availabilityFraction =
@@ -308,6 +346,17 @@ private fun HubCard(
                     )
                 ) {
                     Text("Set Drop")
+                }
+                OutlinedButton(
+                    onClick = onNavigate,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Directions,
+                        contentDescription = "Open in Google Maps",
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
         }
