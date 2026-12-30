@@ -113,6 +113,7 @@ fun RoutePlannerScreen(
     onMoveStop: (stopId: String, direction: Int) -> Unit,
     onToggleCompleted: (String) -> Unit,
     onOptimizeRoute: () -> Unit,
+    onOpenRouteSheet: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -148,6 +149,16 @@ fun RoutePlannerScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back"
+                        )
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onOpenRouteSheet) {
+                        Text(
+                            text = "Route Sheet",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = SunsetOrange,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 },

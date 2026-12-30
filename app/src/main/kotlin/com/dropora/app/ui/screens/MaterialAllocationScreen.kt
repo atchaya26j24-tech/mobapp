@@ -90,6 +90,7 @@ fun MaterialAllocationScreen(
     onAllocate: (requestId: String, resourceId: String, quantity: Int, volunteerName: String?) -> Result<MaterialAllocation>,
     onAdvanceStatus: (String) -> Unit,
     onDeleteAllocation: (String) -> Unit,
+    onOpenRouteSheet: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -136,6 +137,16 @@ fun MaterialAllocationScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back"
+                        )
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onOpenRouteSheet) {
+                        Text(
+                            text = "Sheet",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = SunsetOrange,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 },

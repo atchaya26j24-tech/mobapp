@@ -54,6 +54,7 @@ import com.dropora.app.ui.screens.ProfileScreen
 import com.dropora.app.ui.screens.ReliefManagementScreen
 import com.dropora.app.ui.screens.ReliefRequestScreen
 import com.dropora.app.ui.screens.ReliefResourceScreen
+import com.dropora.app.ui.screens.ReliefRouteSheetScreen
 import com.dropora.app.ui.screens.RoutePlannerScreen
 import com.dropora.app.ui.screens.VolunteerManagementScreen
 import com.dropora.app.ui.screens.VolunteerScreen
@@ -75,6 +76,7 @@ private object Routes {
     const val ALLOCATIONS = "allocations"
     const val MAP = "map"
     const val ROUTE_PLANNER = "route_planner"
+    const val ROUTE_SHEET = "route_sheet"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -339,7 +341,17 @@ fun DroporaApp(
                                     "Route is already in optimal order!"
                                 }
                             )
-                        }
+                        },
+                        onOpenRouteSheet = { navController.navigate(Routes.ROUTE_SHEET) }
+                    )
+                }
+
+                composable(Routes.ROUTE_SHEET) {
+                    ReliefRouteSheetScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onToggleStopCompleted = viewModel::toggleRouteStopCompleted,
+                        onShowMessage = ::showMessage
                     )
                 }
 
@@ -513,7 +525,8 @@ fun DroporaApp(
                                 if (refunded) "Allocation removed & stock restored"
                                 else "Allocation removed"
                             )
-                        }
+                        },
+                        onOpenRouteSheet = { navController.navigate(Routes.ROUTE_SHEET) }
                     )
                 }
 
