@@ -10,6 +10,10 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
+/**
+ * Offline-first central repository managing all 9 Dropora feature domains using
+ * `StateFlow`, `SharedPreferences` JSON persistence, and optional real-time Firebase sync.
+ */
 class DroporaRepository(
     context: Context,
     val firebaseService: FirebaseService = FirebaseService(context)
