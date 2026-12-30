@@ -32,6 +32,10 @@ data class EmergencyContact(
     val isPersonal: Boolean = false
 )
 
+/**
+ * Offline-ready disaster preparedness guides (Before / During / After),
+ * go-bag checklist items, and verified official emergency helpline numbers.
+ */
 object SafetyData {
 
     val officialContacts: List<EmergencyContact> = listOf(
