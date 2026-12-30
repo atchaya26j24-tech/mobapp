@@ -11,6 +11,10 @@ data class LiveTelemetry(
     val suggestedStatus: DropStatus
 )
 
+/**
+ * Computes interpolated courier GPS positions, remaining Haversine distance, ETA,
+ * and suggested delivery milestones for the live tracking screen.
+ */
 object LiveTrackingEngine {
     const val DEFAULT_ORIGIN_LAT = 13.0418
     const val DEFAULT_ORIGIN_LNG = 80.2341
