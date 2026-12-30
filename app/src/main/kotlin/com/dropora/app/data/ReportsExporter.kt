@@ -27,6 +27,10 @@ data class DeliveryReportMetrics(
     val totalPeopleServed: Int
 )
 
+/**
+ * Aggregates parcel delivery and relief operations metrics, formats RFC-4180 CSV reports,
+ * and handles saving to `Downloads/Dropora` or sharing via `FileProvider`.
+ */
 object ReportsExporter {
 
     fun generateReportId(timestampMillis: Long = System.currentTimeMillis()): String {
