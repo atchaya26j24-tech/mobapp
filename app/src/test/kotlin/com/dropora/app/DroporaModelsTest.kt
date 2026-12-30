@@ -9,6 +9,8 @@ import com.dropora.app.data.SampleData
 import com.dropora.app.data.StockLevel
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
+import com.dropora.app.data.VolunteerProfile
+import com.dropora.app.data.VolunteerStatus
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -97,5 +99,17 @@ class DroporaModelsTest {
         assertEquals(StockLevel.HEALTHY, initial.first { it.quantity > it.reorderThreshold }.stockLevel)
         assertEquals(StockLevel.LOW, initial.first { it.quantity in 1..it.reorderThreshold }.stockLevel)
         assertEquals(StockLevel.OUT_OF_STOCK, initial.first { it.quantity == 0 }.stockLevel)
+    }
+
+    @Test
+    fun volunteers_roundTripSerializeCorrectly() {
+        val initial = SampleData.initialVolunteers
+        val encoded = json.encodeToString(initial)
+        val decoded = json.decodeFromString<List<VolunteerProfile>>(encoded)
+
+        assertEquals(initial.size, decoded.size)
+        assertEquals(initial.first().name, decoded.first().name)
+        assertTrue(decoded.any { it.status == VolunteerStatus.ON_DELIVERY })
+        assertTrue(decoded.any { it.status == VolunteerStatus.ACTIVE })
     }
 }

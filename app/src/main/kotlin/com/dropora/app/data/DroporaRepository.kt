@@ -35,12 +35,11 @@ class DroporaRepository(context: Context) {
     private val _reliefResources = MutableStateFlow(loadReliefResources())
     val reliefResources: StateFlow<List<ReliefResource>> = _reliefResources.asStateFlow()
 
-    val volunteerRoster: List<String> = listOf(
-        "Priya S.",
-        "Arjun Nair",
-        "Deepak Kumar",
-        "Kavya Menon"
-    )
+    private val _volunteers = MutableStateFlow(loadVolunteers())
+    val volunteers: StateFlow<List<VolunteerProfile>> = _volunteers.asStateFlow()
+
+    val volunteerRoster: List<String>
+        get() = _volunteers.value.map { it.name }
 
     fun createDrop(
         title: String,
@@ -328,6 +327,53 @@ class DroporaRepository(context: Context) {
         persistReliefResources(updated)
     }
 
+    fun addVolunteer(
+        name: String,
+        phone: String,
+        email: String,
+        zone: String,
+        vehicle: String
+    ): VolunteerProfile {
+        val created = VolunteerProfile(
+            id = UUID.randomUUID().toString(),
+            name = name.trim(),
+            phone = phone.trim().ifEmpty { "Not provided" },
+            email = email.trim().ifEmpty { "${name.trim().lowercase().replace(" ", ".")}@dropora.app" },
+            zone = zone.trim().ifEmpty { "Central Chennai" },
+            vehicle = vehicle.trim().ifEmpty { "EV Scooter" },
+            status = VolunteerStatus.ACTIVE,
+            rating = 5.0,
+            completedDrops = 0,
+            isVerified = false
+        )
+        val updated = listOf(created) + _volunteers.value
+        _volunteers.value = updated
+        persistVolunteers(updated)
+        return created
+    }
+
+    fun updateVolunteerStatus(volunteerId: String, status: VolunteerStatus) {
+        val updated = _volunteers.value.map { vol ->
+            if (vol.id == volunteerId) vol.copy(status = status) else vol
+        }
+        _volunteers.value = updated
+        persistVolunteers(updated)
+    }
+
+    fun toggleVolunteerVerified(volunteerId: String) {
+        val updated = _volunteers.value.map { vol ->
+            if (vol.id == volunteerId) vol.copy(isVerified = !vol.isVerified) else vol
+        }
+        _volunteers.value = updated
+        persistVolunteers(updated)
+    }
+
+    fun deleteVolunteer(volunteerId: String) {
+        val updated = _volunteers.value.filterNot { it.id == volunteerId }
+        _volunteers.value = updated
+        persistVolunteers(updated)
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null
@@ -353,6 +399,8 @@ class DroporaRepository(context: Context) {
         persistReliefRequests(seededRelief)
         _reliefResources.value = SampleData.initialReliefResources
         persistReliefResources(SampleData.initialReliefResources)
+        _volunteers.value = SampleData.initialVolunteers
+        persistVolunteers(SampleData.initialVolunteers)
     }
 
     private fun generateUniqueTrackingCode(): String {
@@ -444,6 +492,24 @@ class DroporaRepository(context: Context) {
         }
     }
 
+    private fun loadVolunteers(): List<VolunteerProfile> {
+        val raw = prefs.getString(KEY_VOLUNTEERS, null)
+        if (raw.isNullOrBlank()) {
+            val seeded = SampleData.initialVolunteers
+            persistVolunteers(seeded)
+            return seeded
+        }
+        return runCatching { json.decodeFromString<List<VolunteerProfile>>(raw) }
+            .getOrElse { SampleData.initialVolunteers }
+    }
+
+    private fun persistVolunteers(volunteers: List<VolunteerProfile>) {
+        runCatching {
+            val encoded = json.encodeToString(volunteers)
+            prefs.edit().putString(KEY_VOLUNTEERS, encoded).apply()
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "dropora_prefs"
         private const val KEY_DROPS = "drops_json"
@@ -451,5 +517,6 @@ class DroporaRepository(context: Context) {
         private const val KEY_HUBS = "hubs_json"
         private const val KEY_RELIEF = "relief_requests_json"
         private const val KEY_RESOURCES = "relief_resources_json"
+        private const val KEY_VOLUNTEERS = "volunteers_json"
     }
 }

@@ -18,6 +18,8 @@ import com.dropora.app.data.ReliefUrgency
 import com.dropora.app.data.StockLevel
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
+import com.dropora.app.data.VolunteerProfile
+import com.dropora.app.data.VolunteerStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +35,7 @@ data class DroporaUiState(
     val hubs: List<DropHub> = emptyList(),
     val reliefRequests: List<ReliefRequest> = emptyList(),
     val reliefResources: List<ReliefResource> = emptyList(),
+    val volunteers: List<VolunteerProfile> = emptyList(),
     val volunteerRoster: List<String> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val searchQuery: String = "",
@@ -117,6 +120,7 @@ class DroporaViewModel(
             hubs = repository.hubs.value,
             reliefRequests = repository.reliefRequests.value,
             reliefResources = repository.reliefResources.value,
+            volunteers = repository.volunteers.value,
             volunteerRoster = repository.volunteerRoster,
             settings = repository.settings.value
         )
@@ -401,6 +405,33 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun addVolunteer(
+        name: String,
+        phone: String,
+        email: String,
+        zone: String,
+        vehicle: String
+    ): VolunteerProfile {
+        val created = repository.addVolunteer(name, phone, email, zone, vehicle)
+        syncFromRepository()
+        return created
+    }
+
+    fun updateVolunteerStatus(volunteerId: String, status: VolunteerStatus) {
+        repository.updateVolunteerStatus(volunteerId, status)
+        syncFromRepository()
+    }
+
+    fun toggleVolunteerVerified(volunteerId: String) {
+        repository.toggleVolunteerVerified(volunteerId)
+        syncFromRepository()
+    }
+
+    fun deleteVolunteer(volunteerId: String) {
+        repository.deleteVolunteer(volunteerId)
+        syncFromRepository()
+    }
+
     fun resetPassword(email: String, newPassword: String) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }
@@ -455,6 +486,8 @@ class DroporaViewModel(
                 hubs = repository.hubs.value,
                 reliefRequests = repository.reliefRequests.value,
                 reliefResources = repository.reliefResources.value,
+                volunteers = repository.volunteers.value,
+                volunteerRoster = repository.volunteerRoster,
                 settings = repository.settings.value
             )
         }

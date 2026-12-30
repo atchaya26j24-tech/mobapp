@@ -413,4 +413,67 @@ object SampleData {
             lastUpdatedLabel = "Updated 4h ago"
         )
     )
+
+    val initialVolunteers: List<VolunteerProfile> = listOf(
+        VolunteerProfile(
+            id = "vol-1",
+            name = "Priya S.",
+            phone = "+91 98401 77210",
+            email = "priya.s@dropora.app",
+            zone = "South Chennai",
+            vehicle = "EV Scooter",
+            status = VolunteerStatus.ON_DELIVERY,
+            rating = 4.9,
+            completedDrops = 42,
+            isVerified = true
+        ),
+        VolunteerProfile(
+            id = "vol-2",
+            name = "Arjun Nair",
+            phone = "+91 97890 55412",
+            email = "arjun.nair@dropora.app",
+            zone = "Central Chennai",
+            vehicle = "Cargo Bike",
+            status = VolunteerStatus.ON_DELIVERY,
+            rating = 4.8,
+            completedDrops = 31,
+            isVerified = true
+        ),
+        VolunteerProfile(
+            id = "vol-3",
+            name = "Deepak Kumar",
+            phone = "+91 99402 88123",
+            email = "deepak.k@dropora.app",
+            zone = "OMR Corridor",
+            vehicle = "Compact Van",
+            status = VolunteerStatus.ACTIVE,
+            rating = 4.7,
+            completedDrops = 24,
+            isVerified = true
+        ),
+        VolunteerProfile(
+            id = "vol-4",
+            name = "Kavya Menon",
+            phone = "+91 94441 66309",
+            email = "kavya.m@dropora.app",
+            zone = "West Chennai",
+            vehicle = "EV Scooter",
+            status = VolunteerStatus.ACTIVE,
+            rating = 4.9,
+            completedDrops = 19,
+            isVerified = true
+        ),
+        VolunteerProfile(
+            id = "vol-5",
+            name = "Sanjay Rao",
+            phone = "+91 98845 30198",
+            email = "sanjay.rao@dropora.app",
+            zone = "South-West",
+            vehicle = "Motorcycle",
+            status = VolunteerStatus.OFF_DUTY,
+            rating = 4.6,
+            completedDrops = 11,
+            isVerified = false
+        )
+    )
 }

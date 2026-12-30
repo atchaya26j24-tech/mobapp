@@ -233,3 +233,24 @@ data class ReliefResource(
     val fillFraction: Float
         get() = if (maxCapacity > 0) (quantity.toFloat() / maxCapacity).coerceIn(0f, 1f) else 0f
 }
+
+@Serializable
+enum class VolunteerStatus(val label: String) {
+    ACTIVE("Available"),
+    ON_DELIVERY("On Delivery"),
+    OFF_DUTY("Off Duty")
+}
+
+@Serializable
+data class VolunteerProfile(
+    val id: String,
+    val name: String,
+    val phone: String,
+    val email: String,
+    val zone: String,
+    val vehicle: String,
+    val status: VolunteerStatus = VolunteerStatus.ACTIVE,
+    val rating: Double = 4.8,
+    val completedDrops: Int = 0,
+    val isVerified: Boolean = true
+)

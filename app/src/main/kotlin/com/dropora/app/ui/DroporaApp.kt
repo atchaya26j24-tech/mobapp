@@ -52,6 +52,7 @@ import com.dropora.app.ui.screens.ProfileScreen
 import com.dropora.app.ui.screens.ReliefManagementScreen
 import com.dropora.app.ui.screens.ReliefRequestScreen
 import com.dropora.app.ui.screens.ReliefResourceScreen
+import com.dropora.app.ui.screens.VolunteerManagementScreen
 import com.dropora.app.ui.screens.VolunteerScreen
 import com.dropora.app.ui.viewmodel.DroporaViewModel
 import kotlinx.coroutines.launch
@@ -67,6 +68,7 @@ private object Routes {
     const val RELIEF = "relief"
     const val RELIEF_MANAGE = "relief_manage"
     const val RELIEF_RESOURCES = "relief_resources"
+    const val VOLUNTEER_MANAGE = "volunteer_manage"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -252,6 +254,7 @@ fun DroporaApp(
                             },
                             onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
                             onOpenReliefResources = { navController.navigate(Routes.RELIEF_RESOURCES) },
+                            onOpenVolunteerManagement = { navController.navigate(Routes.VOLUNTEER_MANAGE) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -405,6 +408,30 @@ fun DroporaApp(
                         onDeleteResource = { id ->
                             viewModel.deleteReliefResource(id)
                             showMessage("Resource removed from inventory")
+                        }
+                    )
+                }
+
+                composable(Routes.VOLUNTEER_MANAGE) {
+                    VolunteerManagementScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onAddVolunteer = { name, phone, email, zone, vehicle ->
+                            val created = viewModel.addVolunteer(name, phone, email, zone, vehicle)
+                            showMessage("Added ${created.name} to volunteer roster")
+                            created
+                        },
+                        onUpdateStatus = { id, status ->
+                            viewModel.updateVolunteerStatus(id, status)
+                            showMessage("Updated volunteer status to ${status.label}")
+                        },
+                        onToggleVerified = { id ->
+                            viewModel.toggleVolunteerVerified(id)
+                            showMessage("Volunteer verification updated")
+                        },
+                        onDeleteVolunteer = { id ->
+                            viewModel.deleteVolunteer(id)
+                            showMessage("Volunteer removed from roster")
                         }
                     )
                 }

@@ -29,6 +29,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
   - Selectable on **Login** & **Sign Up**, and instantly switchable from **Profile → Account Role**.
 - **Relief Request Form & Management**: Full-screen community aid request form (`Food`, `Water`, `Medical`, `Shelter`, `Clothing`, `Other`, urgency selector, people-affected stepper, hub quick-fill chips, `RLF-XXXXXX` code) paired with a dedicated **Relief Management** screen featuring KPIs, search, status & Urgent filters, sorting, 4-step status progress tracker, Admin volunteer assignment & delete controls, and Volunteer claim/release/fulfill workflows.
 - **Relief Resource Management**: Full inventory screen tracking emergency supply stock (`SKU`, hub location, capacity bars, `In Stock` / `Low Stock` / `Out of Stock` alerts), search, category & low-stock filters, `-10 / -1 / +1 / +10` stock adjustments, Add Resource dialog, Admin delete controls, and local JSON persistence.
+- **Volunteer Management**: Dedicated Admin roster screen with KPIs (`Total`, `On Duty`, `Ready`, `Verified`), search, status & Verified filters, live active task counts across parcels and relief requests, inline status switching (`Available` / `On Delivery` / `Off Duty`), verification toggle, Add Volunteer dialog, remove confirmation, and local JSON persistence.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
@@ -74,7 +75,8 @@ app/src/main/kotlin/com/dropora/app/
     │   ├── EditProfileScreen.kt
     │   ├── ReliefRequestScreen.kt
     │   ├── ReliefManagementScreen.kt
-    │   └── ReliefResourceScreen.kt
+    │   ├── ReliefResourceScreen.kt
+    │   └── VolunteerManagementScreen.kt
     ├── theme/
     │   ├── Color.kt
     │   ├── Theme.kt

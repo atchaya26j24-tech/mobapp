@@ -100,6 +100,7 @@ fun AdminScreen(
     onAdvanceReliefStatus: (String) -> Unit = {},
     onOpenReliefManagement: () -> Unit = {},
     onOpenReliefResources: () -> Unit = {},
+    onOpenVolunteerManagement: () -> Unit = {},
     onOpenDropDetail: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -439,11 +440,20 @@ fun AdminScreen(
                             modifier = Modifier.padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(
-                                text = "Volunteer Roster & Workload",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Volunteer Roster & Workload",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                TextButton(onClick = onOpenVolunteerManagement) {
+                                    Text("Manage All")
+                                }
+                            }
                             uiState.volunteerRoster.forEachIndexed { idx, volunteer ->
                                 val activeCount = uiState.drops.count {
                                     it.assignedVolunteer.equals(volunteer, ignoreCase = true) && it.status.isActive
