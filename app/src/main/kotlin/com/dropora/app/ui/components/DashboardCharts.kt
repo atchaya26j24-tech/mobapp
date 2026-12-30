@@ -221,10 +221,10 @@ fun CircularGoalGauge(
     centerValue: String,
     subtitle: String,
     activeColor: Color,
+    modifier: Modifier = Modifier,
     trackColor: Color = Color.White.copy(alpha = 0.22f),
     valueColor: Color = Color.White,
-    subtitleColor: Color = Color(0xFFDBEAFE),
-    modifier: Modifier = Modifier
+    subtitleColor: Color = Color(0xFFDBEAFE)
 ) {
     val animated = remember { Animatable(0f) }
     LaunchedEffect(progress) {
