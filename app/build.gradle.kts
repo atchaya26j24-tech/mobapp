@@ -125,9 +125,13 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
 }
 
-tasks.register<Copy>("exportDroporaApk") {
+tasks.register("exportDroporaApk") {
     dependsOn("assembleDebug")
-    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
-    into(rootProject.layout.projectDirectory)
-    rename { "dropora.apk" }
+    val sourceApk = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
+    val destinationApk = rootProject.layout.projectDirectory.file("dropora.apk")
+    inputs.file(sourceApk)
+    outputs.file(destinationApk)
+    doLast {
+        sourceApk.get().asFile.copyTo(destinationApk.asFile, overwrite = true)
+    }
 }
