@@ -27,7 +27,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
   - **Volunteer (`VOLUNTEER`)**: Dedicated **Volunteer Dashboard** (`Tasks` tab) with a daily goal ring gauge, streak & rank progress bar, priority Express pickup spotlight, **Pool / My Tasks / Stats** tabs, weekly deliveries chart, claim/release pickups, and status progression.
   - **Admin (`ADMIN`)**: Dedicated **Admin Dashboard** (`Admin` tab) with a command center banner, 4-KPI grid, animated **Donut Order Distribution** chart, **Weekly Drop Volume** bar chart, volunteer roster & workload bars, searchable Orders tab with Unassigned filter, and live Hubs Open/Closed & locker controls.
   - Selectable on **Login** & **Sign Up**, and instantly switchable from **Profile → Account Role**.
-- **Relief Request Form**: Full-screen community aid & emergency drop request screen (`Food`, `Water`, `Medical`, `Shelter`, `Clothing`, `Other`), color-coded urgency selector (`Low` → `Critical`), people-affected stepper, nearby hub quick-fill chips, validation, instant `RLF-XXXXXX` confirmation code, local JSON persistence, Home quick-access banner, and live Admin status tracking.
+- **Relief Request Form & Management**: Full-screen community aid request form (`Food`, `Water`, `Medical`, `Shelter`, `Clothing`, `Other`, urgency selector, people-affected stepper, hub quick-fill chips, `RLF-XXXXXX` code) paired with a dedicated **Relief Management** screen featuring KPIs, search, status & Urgent filters, sorting, 4-step status progress tracker, Admin volunteer assignment & delete controls, and Volunteer claim/release/fulfill workflows.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
@@ -71,7 +71,8 @@ app/src/main/kotlin/com/dropora/app/
     │   ├── AdminScreen.kt
     │   ├── ProfileScreen.kt
     │   ├── EditProfileScreen.kt
-    │   └── ReliefRequestScreen.kt
+    │   ├── ReliefRequestScreen.kt
+    │   └── ReliefManagementScreen.kt
     ├── theme/
     │   ├── Color.kt
     │   ├── Theme.kt

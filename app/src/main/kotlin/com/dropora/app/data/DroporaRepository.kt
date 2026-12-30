@@ -267,6 +267,12 @@ class DroporaRepository(context: Context) {
         persistReliefRequests(updated)
     }
 
+    fun deleteReliefRequest(requestId: String) {
+        val updated = _reliefRequests.value.filterNot { it.id == requestId }
+        _reliefRequests.value = updated
+        persistReliefRequests(updated)
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null

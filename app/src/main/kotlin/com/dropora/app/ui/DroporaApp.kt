@@ -49,6 +49,7 @@ import com.dropora.app.ui.screens.EditProfileScreen
 import com.dropora.app.ui.screens.HomeScreen
 import com.dropora.app.ui.screens.HubsScreen
 import com.dropora.app.ui.screens.ProfileScreen
+import com.dropora.app.ui.screens.ReliefManagementScreen
 import com.dropora.app.ui.screens.ReliefRequestScreen
 import com.dropora.app.ui.screens.VolunteerScreen
 import com.dropora.app.ui.viewmodel.DroporaViewModel
@@ -63,6 +64,7 @@ private object Routes {
     const val DETAIL = "detail/{dropId}"
     const val EDIT_PROFILE = "edit_profile"
     const val RELIEF = "relief"
+    const val RELIEF_MANAGE = "relief_manage"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -188,6 +190,7 @@ fun DroporaApp(
                             onOpenDropsTab = { navigateToTab(Routes.DROPS) },
                             onOpenHubsTab = { navigateToTab(Routes.HUBS) },
                             onOpenReliefRequest = { navController.navigate(Routes.RELIEF) },
+                            onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
                             onTrackLookup = { code ->
                                 val found = viewModel.findByTrackingCode(code)
                                 if (found != null) {
@@ -214,6 +217,7 @@ fun DroporaApp(
                                     showMessage("Updated to ${updated.status.label}")
                                 }
                             },
+                            onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -243,6 +247,7 @@ fun DroporaApp(
                                     showMessage("Relief ${updated.requestCode} → ${updated.status.label}")
                                 }
                             },
+                            onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -336,6 +341,39 @@ fun DroporaApp(
                             )
                             showMessage("Relief request ${created.requestCode} submitted!")
                             created
+                        }
+                    )
+                }
+
+                composable(Routes.RELIEF_MANAGE) {
+                    ReliefManagementScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onCreateNew = { navController.navigate(Routes.RELIEF) },
+                        onAdvanceStatus = { id ->
+                            val updated = viewModel.advanceReliefStatus(id)
+                            if (updated != null) {
+                                showMessage("${updated.requestCode} → ${updated.status.label}")
+                            }
+                        },
+                        onAssignVolunteer = { id, volunteer ->
+                            viewModel.assignReliefVolunteer(id, volunteer)
+                            showMessage(
+                                if (volunteer != null) "Assigned to $volunteer"
+                                else "Volunteer unassigned"
+                            )
+                        },
+                        onClaimRequest = { id ->
+                            viewModel.claimReliefRequest(id)
+                            showMessage("Relief request claimed!")
+                        },
+                        onReleaseRequest = { id ->
+                            viewModel.releaseReliefRequest(id)
+                            showMessage("Relief request released")
+                        },
+                        onDeleteRequest = { id ->
+                            viewModel.deleteReliefRequest(id)
+                            showMessage("Relief request removed")
                         }
                     )
                 }

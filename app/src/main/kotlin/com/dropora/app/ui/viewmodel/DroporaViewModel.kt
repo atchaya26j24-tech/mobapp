@@ -343,6 +343,22 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun claimReliefRequest(requestId: String) {
+        val volunteerName = _uiState.value.settings.userName
+        repository.assignReliefVolunteer(requestId, volunteerName)
+        syncFromRepository()
+    }
+
+    fun releaseReliefRequest(requestId: String) {
+        repository.assignReliefVolunteer(requestId, null)
+        syncFromRepository()
+    }
+
+    fun deleteReliefRequest(requestId: String) {
+        repository.deleteReliefRequest(requestId)
+        syncFromRepository()
+    }
+
     fun resetPassword(email: String, newPassword: String) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }

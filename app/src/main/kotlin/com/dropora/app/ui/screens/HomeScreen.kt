@@ -79,6 +79,7 @@ fun HomeScreen(
     onOpenDropsTab: () -> Unit,
     onOpenHubsTab: () -> Unit,
     onOpenReliefRequest: () -> Unit = {},
+    onOpenReliefManagement: () -> Unit = {},
     onTrackLookup: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -299,6 +300,16 @@ fun HomeScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        TextButton(
+                            onClick = onOpenReliefManagement,
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text(
+                                text = "Manage / Track Requests →",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = RoyalBlue
+                            )
+                        }
                     }
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,

@@ -98,6 +98,7 @@ fun AdminScreen(
     onToggleHubOpen: (String) -> Unit,
     onAdjustHubLockers: (hubId: String, delta: Int) -> Unit,
     onAdvanceReliefStatus: (String) -> Unit = {},
+    onOpenReliefManagement: () -> Unit = {},
     onOpenDropDetail: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -541,17 +542,25 @@ fun AdminScreen(
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        shape = RoundedCornerShape(50)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text(
-                                            text = "${uiState.openReliefRequestsCount} open",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = SunsetOrange,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                        )
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.secondaryContainer,
+                                            shape = RoundedCornerShape(50)
+                                        ) {
+                                            Text(
+                                                text = "${uiState.openReliefRequestsCount} open",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = SunsetOrange,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                        TextButton(onClick = onOpenReliefManagement) {
+                                            Text("Manage All")
+                                        }
                                     }
                                 }
                                 uiState.reliefRequests.forEachIndexed { rIdx, req ->

@@ -82,6 +82,7 @@ fun VolunteerScreen(
     onClaimDrop: (String) -> Unit,
     onReleaseDrop: (String) -> Unit,
     onAdvanceStatus: (String) -> Unit,
+    onOpenReliefManagement: () -> Unit = {},
     onOpenDropDetail: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -304,6 +305,60 @@ fun VolunteerScreen(
                         ) {
                             Text("Claim", style = MaterialTheme.typography.labelMedium)
                         }
+                    }
+                }
+            }
+        }
+
+        // Community Relief Requests Quick Card
+        if (uiState.openReliefRequestsCount > 0) {
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenReliefManagement),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, RoyalBlue.copy(alpha = 0.3f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            color = RoyalBlue,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.size(38.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.VolunteerActivism,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Relief Aid Requests (${uiState.openReliefRequestsCount} open)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Claim & deliver emergency community supplies",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = "Manage Relief Requests",
+                            tint = RoyalBlue
+                        )
                     }
                 }
             }
