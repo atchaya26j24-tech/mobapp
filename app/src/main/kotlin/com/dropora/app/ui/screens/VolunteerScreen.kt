@@ -82,11 +82,11 @@ fun VolunteerScreen(
     onClaimDrop: (String) -> Unit,
     onReleaseDrop: (String) -> Unit,
     onAdvanceStatus: (String) -> Unit,
+    onOpenDropDetail: (String) -> Unit,
+    modifier: Modifier = Modifier,
     onOpenReliefManagement: () -> Unit = {},
     onOpenReliefResources: () -> Unit = {},
-    onOpenRoutePlanner: () -> Unit = {},
-    onOpenDropDetail: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onOpenRoutePlanner: () -> Unit = {}
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Available, 1 = My Tasks, 2 = Performance
     val available = uiState.unassignedActiveDrops
