@@ -32,6 +32,10 @@ class DroporaModelsTest {
     fun appSettings_roundTripSerializeCorrectly() {
         val settings = AppSettings(
             userName = "Dropora Tester",
+            bio = "Shipping weekly packages",
+            city = "Bengaluru",
+            memberSince = "Jan 2026",
+            avatarColorIndex = 2,
             themeMode = ThemeMode.DARK,
             notificationsEnabled = false,
             hasSeenWelcome = true,
@@ -44,6 +48,7 @@ class DroporaModelsTest {
         assertEquals(settings, decoded)
         assertEquals(false, AppSettings().hasSeenWelcome)
         assertEquals(false, AppSettings().isLoggedIn)
+        assertEquals(0, AppSettings().avatarColorIndex)
     }
 
     @Test

@@ -22,7 +22,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **Live Tracking & Drop Details**: Copyable tracking code, route summary, package specifications, full vertical tracking timeline, one-tap status progression (`Order Placed` → `Picked Up` → `In Transit` → `Out for Delivery` → `Delivered`), and cancel/delete confirmation dialogs.
 - **Drops History**: Searchable shipments list with status filter chips (`All`, `Active`, `In Transit`, `Delivered`, `Cancelled`) and sorting (`Newest`, `Highest Fare`, `Progress`).
 - **Smart Locker Hubs**: Nearby Dropora hub directory with search, "Open now" filter, locker availability bars, service tags, and quick "Set Pickup" / "Set Drop" handoff to the booking form.
-- **Profile & Settings**: Shipment stats grid, editable profile and default pickup address, Light / Dark / System theme switcher, delivery alerts toggle, and demo data reset.
+- **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
 ## Tech Stack
@@ -60,7 +60,8 @@ app/src/main/kotlin/com/dropora/app/
     │   ├── CreateDropScreen.kt
     │   ├── DropDetailScreen.kt
     │   ├── HubsScreen.kt
-    │   └── ProfileScreen.kt
+    │   ├── ProfileScreen.kt
+    │   └── EditProfileScreen.kt
     ├── theme/
     │   ├── Color.kt
     │   ├── Theme.kt

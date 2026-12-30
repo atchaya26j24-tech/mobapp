@@ -41,6 +41,7 @@ import androidx.navigation.navArgument
 import com.dropora.app.ui.screens.CreateDropScreen
 import com.dropora.app.ui.screens.DropDetailScreen
 import com.dropora.app.ui.screens.DropsScreen
+import com.dropora.app.ui.screens.EditProfileScreen
 import com.dropora.app.ui.screens.HomeScreen
 import com.dropora.app.ui.screens.HubsScreen
 import com.dropora.app.ui.screens.ProfileScreen
@@ -54,6 +55,7 @@ private object Routes {
     const val PROFILE = "profile"
     const val CREATE = "create"
     const val DETAIL = "detail/{dropId}"
+    const val EDIT_PROFILE = "edit_profile"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -217,10 +219,7 @@ fun DroporaApp(
                         uiState = uiState,
                         onSelectTheme = viewModel::updateThemeMode,
                         onToggleNotifications = viewModel::toggleNotifications,
-                        onUpdateProfile = { name, email, phone, address ->
-                            viewModel.updateProfile(name, email, phone, address)
-                            showMessage("Profile updated")
-                        },
+                        onEditProfile = { navController.navigate(Routes.EDIT_PROFILE) },
                         onResetDemoData = {
                             viewModel.resetSampleData()
                             showMessage("Sample shipments restored")
@@ -228,6 +227,26 @@ fun DroporaApp(
                         onOpenWelcome = onOpenWelcome,
                         onSignOut = onSignOut,
                         modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                    )
+                }
+
+                composable(Routes.EDIT_PROFILE) {
+                    EditProfileScreen(
+                        settings = uiState.settings,
+                        onBack = { navController.popBackStack() },
+                        onSave = { name, email, phone, address, bio, city, avatarColorIndex ->
+                            viewModel.updateProfile(
+                                userName = name,
+                                userEmail = email,
+                                userPhone = phone,
+                                defaultPickupAddress = address,
+                                bio = bio,
+                                city = city,
+                                avatarColorIndex = avatarColorIndex
+                            )
+                            navController.popBackStack()
+                            showMessage("Profile updated!")
+                        }
                     )
                 }
 

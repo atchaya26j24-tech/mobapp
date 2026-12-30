@@ -262,14 +262,21 @@ class DroporaViewModel(
         userName: String,
         userEmail: String,
         userPhone: String,
-        defaultPickupAddress: String
+        defaultPickupAddress: String,
+        bio: String = _uiState.value.settings.bio,
+        city: String = _uiState.value.settings.city,
+        avatarColorIndex: Int = _uiState.value.settings.avatarColorIndex
     ) {
-        val next = _uiState.value.settings.copy(
-            userName = userName.trim().ifEmpty { _uiState.value.settings.userName },
-            userEmail = userEmail.trim().ifEmpty { _uiState.value.settings.userEmail },
-            userPhone = userPhone.trim().ifEmpty { _uiState.value.settings.userPhone },
+        val current = _uiState.value.settings
+        val next = current.copy(
+            userName = userName.trim().ifEmpty { current.userName },
+            userEmail = userEmail.trim().ifEmpty { current.userEmail },
+            userPhone = userPhone.trim().ifEmpty { current.userPhone },
             defaultPickupAddress = defaultPickupAddress.trim()
-                .ifEmpty { _uiState.value.settings.defaultPickupAddress }
+                .ifEmpty { current.defaultPickupAddress },
+            bio = bio.trim(),
+            city = city.trim().ifEmpty { current.city },
+            avatarColorIndex = avatarColorIndex.coerceIn(0, 4)
         )
         repository.updateSettings(next)
         syncFromRepository()

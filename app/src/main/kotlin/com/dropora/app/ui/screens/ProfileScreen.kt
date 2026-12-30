@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,23 +22,27 @@ import androidx.compose.material.icons.rounded.AttachMoney
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WavingHand
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -54,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dropora.app.data.FareCalculator
@@ -72,21 +76,16 @@ fun ProfileScreen(
     uiState: DroporaUiState,
     onSelectTheme: (ThemeMode) -> Unit,
     onToggleNotifications: (Boolean) -> Unit,
-    onUpdateProfile: (name: String, email: String, phone: String, address: String) -> Unit,
+    onEditProfile: () -> Unit,
     onResetDemoData: () -> Unit,
     onOpenWelcome: () -> Unit = {},
     onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var showEditDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     val settings = uiState.settings
-    val initials = settings.userName
-        .split(" ")
-        .filter { it.isNotBlank() }
-        .take(2)
-        .joinToString("") { it.first().uppercase() }
-        .ifEmpty { "D" }
+    val initials = initialsFromName(settings.userName)
+    val avatarColor = DroporaAvatarPalette.getOrElse(settings.avatarColorIndex) { SunsetOrange }
 
     LazyColumn(
         modifier = modifier
@@ -96,17 +95,32 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text(
-                text = "Profile",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Profile",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                TextButton(onClick = onEditProfile) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Edit Profile")
+                }
+            }
         }
 
-        // User Header Card (Blue gradient hero with white text & orange accent)
+        // Blue Gradient User Hero Card
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.Transparent)
             ) {
                 Column(
@@ -117,8 +131,8 @@ fun ProfileScreen(
                                 colors = listOf(DeepNavy, RoyalBlue, CobaltBlue)
                             )
                         )
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -126,20 +140,23 @@ fun ProfileScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(58.dp)
+                                .size(66.dp)
                                 .clip(CircleShape)
-                                .background(SunsetOrange),
+                                .background(avatarColor),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = initials,
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.headlineSmall,
                                 color = Color.White,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.ExtraBold
                             )
                         }
                         Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
                             Text(
                                 text = settings.userName,
                                 style = MaterialTheme.typography.titleLarge,
@@ -148,60 +165,91 @@ fun ProfileScreen(
                             Text(
                                 text = settings.userEmail,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.85f)
+                                color = Color(0xFFDBEAFE)
                             )
-                        }
-                        Surface(
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = CircleShape
-                        ) {
-                            IconButton(onClick = { showEditDialog = true }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Edit,
-                                    contentDescription = "Edit profile",
-                                    tint = Color.White
-                                )
+                            Surface(
+                                color = Color.White.copy(alpha = 0.16f),
+                                shape = RoundedCornerShape(50)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Verified,
+                                        contentDescription = null,
+                                        tint = Color(0xFFFED7AA),
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                    Text(
+                                        text = "Member since ${settings.memberSince}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White
+                                    )
+                                }
                             }
                         }
                     }
 
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.2f))
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Rounded.Phone,
-                            contentDescription = null,
-                            tint = Color(0xFFFED7AA),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                    if (settings.bio.isNotBlank()) {
                         Text(
-                            text = settings.userPhone,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.92f)
+                            text = settings.bio,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.9f)
                         )
                     }
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(
-                            imageVector = Icons.Rounded.LocationOn,
-                            contentDescription = null,
-                            tint = Color(0xFFFED7AA),
-                            modifier = Modifier
-                                .padding(top = 1.dp)
-                                .size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = settings.defaultPickupAddress,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.92f)
-                        )
+
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.18f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.LocationCity,
+                                contentDescription = null,
+                                tint = Color(0xFFFED7AA),
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                text = settings.city,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White
+                            )
+                        }
+
+                        Button(
+                            onClick = onEditProfile,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SunsetOrange,
+                                contentColor = Color.White
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Edit Profile",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // Analytics Grid
+        // Shipment Analytics Grid
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
@@ -240,6 +288,51 @@ fun ProfileScreen(
                         icon = Icons.Rounded.AttachMoney,
                         tint = StatusInTransit,
                         modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        // Account Details Card
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Account Details",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        TextButton(onClick = onEditProfile) {
+                            Text("Edit")
+                        }
+                    }
+
+                    AccountDetailRow(Icons.Rounded.Person, "Full Name", settings.userName)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountDetailRow(Icons.Rounded.Email, "Email", settings.userEmail)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountDetailRow(Icons.Rounded.Phone, "Phone", settings.userPhone)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountDetailRow(Icons.Rounded.LocationCity, "City", settings.city)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AccountDetailRow(
+                        Icons.Rounded.LocationOn,
+                        "Default Pickup Address",
+                        settings.defaultPickupAddress,
+                        tint = SunsetOrange
                     )
                 }
             }
@@ -455,60 +548,6 @@ fun ProfileScreen(
         }
     }
 
-    if (showEditDialog) {
-        var name by remember { mutableStateOf(settings.userName) }
-        var email by remember { mutableStateOf(settings.userEmail) }
-        var phone by remember { mutableStateOf(settings.userPhone) }
-        var address by remember { mutableStateOf(settings.defaultPickupAddress) }
-
-        AlertDialog(
-            onDismissRequest = { showEditDialog = false },
-            title = { Text("Edit Profile") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text("Full Name") },
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = phone,
-                        onValueChange = { phone = it },
-                        label = { Text("Phone") },
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = address,
-                        onValueChange = { address = it },
-                        label = { Text("Default Pickup Address") }
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onUpdateProfile(name, email, phone, address)
-                        showEditDialog = false
-                    }
-                ) {
-                    Text("Save")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEditDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
-
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
@@ -530,5 +569,40 @@ fun ProfileScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun AccountDetailRow(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(18.dp)
+        )
+        Column {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium
+            )
+        }
     }
 }
