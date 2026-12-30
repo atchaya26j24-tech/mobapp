@@ -49,6 +49,7 @@ import com.dropora.app.ui.screens.DropsScreen
 import com.dropora.app.ui.screens.EditProfileScreen
 import com.dropora.app.ui.screens.HomeScreen
 import com.dropora.app.ui.screens.HubsScreen
+import com.dropora.app.ui.screens.LiveTrackingScreen
 import com.dropora.app.ui.screens.MaterialAllocationScreen
 import com.dropora.app.ui.screens.ProfileScreen
 import com.dropora.app.ui.screens.ReliefManagementScreen
@@ -77,8 +78,10 @@ private object Routes {
     const val MAP = "map"
     const val ROUTE_PLANNER = "route_planner"
     const val ROUTE_SHEET = "route_sheet"
+    const val LIVE_TRACK = "live_track/{dropId}"
 
     fun detail(dropId: String) = "detail/$dropId"
+    fun liveTrack(dropId: String) = "live_track/$dropId"
 }
 
 private data class BottomTab(
@@ -584,6 +587,28 @@ fun DroporaApp(
                         },
                         onCopiedTrackingCode = { code ->
                             showMessage("Copied $code")
+                        },
+                        onOpenLiveTracking = { id ->
+                            navController.navigate(Routes.liveTrack(id))
+                        }
+                    )
+                }
+
+                composable(
+                    route = Routes.LIVE_TRACK,
+                    arguments = listOf(navArgument("dropId") { type = NavType.StringType })
+                ) { entry ->
+                    val dropId = entry.arguments?.getString("dropId").orEmpty()
+                    val drop = uiState.drops.firstOrNull { it.id == dropId }
+                    LiveTrackingScreen(
+                        uiState = uiState,
+                        drop = drop,
+                        onBack = { navController.popBackStack() },
+                        onAdvanceStatus = { id ->
+                            val updated = viewModel.advanceDropStatus(id)
+                            if (updated != null) {
+                                showMessage("${updated.trackingCode} → ${updated.status.label}")
+                            }
                         }
                     )
                 }

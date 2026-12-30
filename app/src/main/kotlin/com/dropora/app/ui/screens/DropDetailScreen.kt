@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
@@ -79,6 +80,7 @@ fun DropDetailScreen(
     onCancelDrop: (String) -> Unit,
     onDeleteDrop: (String) -> Unit,
     onCopiedTrackingCode: (String) -> Unit,
+    onOpenLiveTracking: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -203,22 +205,40 @@ fun DropDetailScreen(
                         }
 
                         if (nextStatus != null) {
-                            Button(
-                                onClick = { onAdvanceStatus(drop.id) },
+                            Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = SunsetOrange,
-                                    contentColor = Color.White
-                                )
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.FastForward,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Advance to ${nextStatus.label}")
+                                OutlinedButton(
+                                    onClick = { onOpenLiveTracking(drop.id) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.GpsFixed,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Track Live")
+                                }
+                                Button(
+                                    onClick = { onAdvanceStatus(drop.id) },
+                                    modifier = Modifier.weight(1.25f),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = SunsetOrange,
+                                        contentColor = Color.White
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.FastForward,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Next: ${nextStatus.shortLabel}", maxLines = 1)
+                                }
                             }
                         }
                     }
