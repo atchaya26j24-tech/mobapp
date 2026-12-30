@@ -114,8 +114,8 @@ fun RoutePlannerScreen(
     onMoveStop: (stopId: String, direction: Int) -> Unit,
     onToggleCompleted: (String) -> Unit,
     onOptimizeRoute: () -> Unit,
-    onOpenRouteSheet: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenRouteSheet: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val mapsApiKey = stringResource(id = R.string.google_maps_key)
