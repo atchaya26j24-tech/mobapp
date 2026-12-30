@@ -31,8 +31,10 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
@@ -76,6 +78,8 @@ import androidx.compose.ui.unit.dp
 import com.dropora.app.data.LocationHelper
 import com.dropora.app.data.RouteOptimizer
 import com.dropora.app.data.RouteSheetFormatter
+import com.dropora.app.data.RouteSheetPdfData
+import com.dropora.app.data.RouteSheetPdfGenerator
 import com.dropora.app.ui.theme.CobaltBlue
 import com.dropora.app.ui.theme.DeepNavy
 import com.dropora.app.ui.theme.RoyalBlue
@@ -145,6 +149,42 @@ fun ReliefRouteSheetScreen(
         onShowMessage("Route sheet $sheetId copied to clipboard")
     }
 
+    fun buildPdfData() = RouteSheetPdfData(
+        sheetId = sheetId,
+        generatedLabel = generatedLabel,
+        courierName = courierName,
+        vehicle = vehicle,
+        stops = stops,
+        allocations = allocations,
+        loadedAllocationIds = loadedIds,
+        notes = dispatchNotes,
+        signedBy = signedBy
+    )
+
+    fun downloadPdf() {
+        val fileName = RouteSheetPdfGenerator.buildPdfFileName(sheetId)
+        val result = runCatching {
+            val bytes = RouteSheetPdfGenerator.generatePdfBytes(buildPdfData())
+            RouteSheetPdfGenerator.saveToDownloads(context, fileName, bytes).getOrThrow()
+        }
+        result.onSuccess { savedPath ->
+            onShowMessage("PDF saved to $savedPath")
+        }.onFailure { err ->
+            onShowMessage(err.localizedMessage ?: "Failed to save PDF")
+        }
+    }
+
+    fun sharePdf() {
+        val fileName = RouteSheetPdfGenerator.buildPdfFileName(sheetId)
+        val result = runCatching {
+            val bytes = RouteSheetPdfGenerator.generatePdfBytes(buildPdfData())
+            RouteSheetPdfGenerator.sharePdf(context, sheetId, fileName, bytes).getOrThrow()
+        }
+        result.onFailure { err ->
+            onShowMessage(err.localizedMessage ?: "Failed to share PDF")
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -173,10 +213,13 @@ fun ReliefRouteSheetScreen(
                 },
                 actions = {
                     IconButton(onClick = { copyManifest() }) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy manifest")
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy text")
                     }
-                    IconButton(onClick = { shareManifest() }) {
-                        Icon(Icons.Rounded.Share, contentDescription = "Share manifest", tint = SunsetOrange)
+                    IconButton(onClick = { downloadPdf() }) {
+                        Icon(Icons.Rounded.Download, contentDescription = "Download PDF", tint = RoyalBlue)
+                    }
+                    IconButton(onClick = { sharePdf() }) {
+                        Icon(Icons.Rounded.Share, contentDescription = "Share PDF", tint = SunsetOrange)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -285,33 +328,62 @@ fun ReliefRouteSheetScreen(
                 }
             }
 
-            // Quick Export Buttons
+            // Quick PDF Download & Share Buttons
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { copyManifest() },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Copy Sheet")
+                        Button(
+                            onClick = { downloadPdf() },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = RoyalBlue,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Download PDF")
+                        }
+                        Button(
+                            onClick = { sharePdf() },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SunsetOrange,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Share PDF")
+                        }
                     }
-                    Button(
-                        onClick = { shareManifest() },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = RoyalBlue,
-                            contentColor = Color.White
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Share Sheet")
+                        OutlinedButton(
+                            onClick = { copyManifest() },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Copy Text")
+                        }
+                        OutlinedButton(
+                            onClick = { shareManifest() },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Share Text")
+                        }
                     }
                 }
             }
@@ -654,19 +726,24 @@ fun ReliefRouteSheetScreen(
                 Button(
                     onClick = {
                         showVerifiedDialog = false
-                        shareManifest()
+                        sharePdf()
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SunsetOrange,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Share Signed Sheet")
+                    Text("Share PDF")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showVerifiedDialog = false }) {
-                    Text("Done")
+                TextButton(
+                    onClick = {
+                        showVerifiedDialog = false
+                        downloadPdf()
+                    }
+                ) {
+                    Text("Download PDF")
                 }
             }
         )
