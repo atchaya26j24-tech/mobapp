@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Button
@@ -65,6 +66,7 @@ fun HubsScreen(
     onUseAsPickup: (DropHub) -> Unit,
     onUseAsDrop: (DropHub) -> Unit,
     onOpenMap: () -> Unit = {},
+    onOpenRoutePlanner: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -142,16 +144,34 @@ fun HubsScreen(
                 )
             )
 
-            FilterChip(
-                selected = openNowOnly,
-                onClick = { openNowOnly = !openNowOnly },
-                label = { Text("Open now") },
-                shape = RoundedCornerShape(50),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FilterChip(
+                    selected = openNowOnly,
+                    onClick = { openNowOnly = !openNowOnly },
+                    label = { Text("Open now") },
+                    shape = RoundedCornerShape(50),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 )
-            )
+                OutlinedButton(
+                    onClick = onOpenRoutePlanner,
+                    shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Route,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text("Plan Multi-Stop Route", style = MaterialTheme.typography.labelMedium)
+                }
+            }
         }
 
         LazyColumn(

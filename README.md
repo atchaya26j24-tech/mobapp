@@ -32,6 +32,7 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **Volunteer Management**: Dedicated Admin roster screen with KPIs (`Total`, `On Duty`, `Ready`, `Verified`), search, status & Verified filters, live active task counts across parcels and relief requests, inline status switching (`Available` / `On Delivery` / `Off Duty`), verification toggle, Add Volunteer dialog, remove confirmation, and local JSON persistence.
 - **Relief Material Allocation**: Links inventory resources directly to open relief requests and volunteer couriers (`ALC-XXXXXX`), automatically deducts stock upon allocation, shows live remaining-stock preview, tracks 3-step delivery status (`Allocated → Dispatched → Delivered`), refunds stock automatically if deleted before dispatch, and persists to `SharedPreferences` JSON.
 - **Google Maps & Live GPS**: Integrated `maps-compose`, `play-services-maps`, and `play-services-location` (`FusedLocationProviderClient`) with runtime permissions, live GPS coordinate tracking, Haversine distance calculations to Dropora hubs, interactive **Live Map & GPS** screen (real Google Maps tiles when `MAPS_API_KEY` is configured, interactive vector GPS preview fallback otherwise), one-tap Google Maps navigation intents, and **Use My GPS Location** in Create Drop.
+- **Multi-Stop Route Planning**: Nearest-neighbor route optimizer (`RouteOptimizer`) with live route preview map (`GoogleMap` with markers & polyline when `MAPS_API_KEY` is configured, interactive vector route preview otherwise), leg distances & ETA summary, stop reordering (up/down), completion check-offs, Add Stop dialog (from Dropora hubs or custom), multi-waypoint Google Maps navigation handoff, and local JSON persistence.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
 
@@ -53,6 +54,7 @@ app/src/main/kotlin/com/dropora/app/
 │   ├── Models.kt             # DropItem, DropStatus, DropHub, AppSettings, enums
 │   ├── AuthValidator.kt      # Login email/password validation & display name helper
 │   ├── LocationHelper.kt     # Fused GPS, Haversine distance & Google Maps intent helpers
+│   ├── RouteOptimizer.kt     # Nearest-neighbor multi-stop optimizer & waypoint URL builder
 │   ├── FareCalculator.kt     # Fare breakdown, tracking code generator, event templates
 │   ├── SampleData.kt         # Pre-seeded demo shipments and smart locker hubs
 │   └── DroporaRepository.kt  # StateFlow + SharedPreferences JSON persistence
@@ -81,7 +83,8 @@ app/src/main/kotlin/com/dropora/app/
     │   ├── ReliefResourceScreen.kt
     │   ├── VolunteerManagementScreen.kt
     │   ├── MaterialAllocationScreen.kt
-    │   └── DropMapScreen.kt
+    │   ├── DropMapScreen.kt
+    │   └── RoutePlannerScreen.kt
     ├── theme/
     │   ├── Color.kt
     │   ├── Theme.kt

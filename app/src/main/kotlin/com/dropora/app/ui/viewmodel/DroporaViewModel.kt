@@ -17,7 +17,9 @@ import com.dropora.app.data.ReliefCategory
 import com.dropora.app.data.ReliefRequest
 import com.dropora.app.data.ReliefResource
 import com.dropora.app.data.ReliefUrgency
+import com.dropora.app.data.RouteStop
 import com.dropora.app.data.StockLevel
+import com.dropora.app.data.StopType
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
 import com.dropora.app.data.VolunteerProfile
@@ -40,6 +42,7 @@ data class DroporaUiState(
     val volunteers: List<VolunteerProfile> = emptyList(),
     val volunteerRoster: List<String> = emptyList(),
     val allocations: List<MaterialAllocation> = emptyList(),
+    val routeStops: List<RouteStop> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val searchQuery: String = "",
     val selectedFilter: DropFilter = DropFilter.ALL,
@@ -132,6 +135,7 @@ class DroporaViewModel(
             volunteers = repository.volunteers.value,
             volunteerRoster = repository.volunteerRoster,
             allocations = repository.allocations.value,
+            routeStops = repository.routeStops.value,
             settings = repository.settings.value
         )
     )
@@ -465,6 +469,39 @@ class DroporaViewModel(
         return refunded
     }
 
+    fun addRouteStop(
+        label: String,
+        address: String,
+        latitude: Double,
+        longitude: Double,
+        stopType: StopType
+    ): RouteStop {
+        val created = repository.addRouteStop(label, address, latitude, longitude, stopType)
+        syncFromRepository()
+        return created
+    }
+
+    fun removeRouteStop(stopId: String) {
+        repository.removeRouteStop(stopId)
+        syncFromRepository()
+    }
+
+    fun moveRouteStop(stopId: String, direction: Int) {
+        repository.moveRouteStop(stopId, direction)
+        syncFromRepository()
+    }
+
+    fun toggleRouteStopCompleted(stopId: String) {
+        repository.toggleRouteStopCompleted(stopId)
+        syncFromRepository()
+    }
+
+    fun optimizeRouteStops(): Double {
+        val savedKm = repository.optimizeRouteStops()
+        syncFromRepository()
+        return savedKm
+    }
+
     fun resetPassword(email: String, newPassword: String) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }
@@ -522,6 +559,7 @@ class DroporaViewModel(
                 volunteers = repository.volunteers.value,
                 volunteerRoster = repository.volunteerRoster,
                 allocations = repository.allocations.value,
+                routeStops = repository.routeStops.value,
                 settings = repository.settings.value
             )
         }

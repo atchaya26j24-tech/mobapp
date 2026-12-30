@@ -54,6 +54,7 @@ import com.dropora.app.ui.screens.ProfileScreen
 import com.dropora.app.ui.screens.ReliefManagementScreen
 import com.dropora.app.ui.screens.ReliefRequestScreen
 import com.dropora.app.ui.screens.ReliefResourceScreen
+import com.dropora.app.ui.screens.RoutePlannerScreen
 import com.dropora.app.ui.screens.VolunteerManagementScreen
 import com.dropora.app.ui.screens.VolunteerScreen
 import com.dropora.app.ui.viewmodel.DroporaViewModel
@@ -73,6 +74,7 @@ private object Routes {
     const val VOLUNTEER_MANAGE = "volunteer_manage"
     const val ALLOCATIONS = "allocations"
     const val MAP = "map"
+    const val ROUTE_PLANNER = "route_planner"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -227,6 +229,7 @@ fun DroporaApp(
                             },
                             onOpenReliefManagement = { navController.navigate(Routes.RELIEF_MANAGE) },
                             onOpenReliefResources = { navController.navigate(Routes.RELIEF_RESOURCES) },
+                            onOpenRoutePlanner = { navController.navigate(Routes.ROUTE_PLANNER) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -293,6 +296,7 @@ fun DroporaApp(
                             navController.navigate(Routes.CREATE)
                         },
                         onOpenMap = { navController.navigate(Routes.MAP) },
+                        onOpenRoutePlanner = { navController.navigate(Routes.ROUTE_PLANNER) },
                         modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                     )
                 }
@@ -308,6 +312,33 @@ fun DroporaApp(
                         onUseAsDrop = { hub ->
                             viewModel.setPrefill(dropAddress = hub.address)
                             navController.navigate(Routes.CREATE)
+                        }
+                    )
+                }
+
+                composable(Routes.ROUTE_PLANNER) {
+                    RoutePlannerScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onAddStop = { label, address, lat, lng, type ->
+                            viewModel.addRouteStop(label, address, lat, lng, type)
+                            showMessage("Added stop: $label")
+                        },
+                        onRemoveStop = { id ->
+                            viewModel.removeRouteStop(id)
+                            showMessage("Stop removed from route")
+                        },
+                        onMoveStop = viewModel::moveRouteStop,
+                        onToggleCompleted = viewModel::toggleRouteStopCompleted,
+                        onOptimizeRoute = {
+                            val savedKm = viewModel.optimizeRouteStops()
+                            showMessage(
+                                if (savedKm > 0.0) {
+                                    "Route optimized! Saved ${String.format(java.util.Locale.US, "%.1f km", savedKm)}"
+                                } else {
+                                    "Route is already in optimal order!"
+                                }
+                            )
                         }
                     )
                 }

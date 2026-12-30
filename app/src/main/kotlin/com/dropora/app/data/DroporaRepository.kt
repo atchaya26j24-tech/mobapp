@@ -41,6 +41,9 @@ class DroporaRepository(context: Context) {
     private val _allocations = MutableStateFlow(loadAllocations())
     val allocations: StateFlow<List<MaterialAllocation>> = _allocations.asStateFlow()
 
+    private val _routeStops = MutableStateFlow(loadRouteStops())
+    val routeStops: StateFlow<List<RouteStop>> = _routeStops.asStateFlow()
+
     val volunteerRoster: List<String>
         get() = _volunteers.value.map { it.name }
 
@@ -506,6 +509,66 @@ class DroporaRepository(context: Context) {
         return refunded
     }
 
+    fun addRouteStop(
+        label: String,
+        address: String,
+        latitude: Double,
+        longitude: Double,
+        stopType: StopType
+    ): RouteStop {
+        val stop = RouteStop(
+            id = UUID.randomUUID().toString(),
+            label = label.trim(),
+            address = address.trim(),
+            latitude = latitude,
+            longitude = longitude,
+            stopType = stopType,
+            isCompleted = false
+        )
+        val updated = _routeStops.value + stop
+        _routeStops.value = updated
+        persistRouteStops(updated)
+        return stop
+    }
+
+    fun removeRouteStop(stopId: String) {
+        val updated = _routeStops.value.filterNot { it.id == stopId }
+        _routeStops.value = updated
+        persistRouteStops(updated)
+    }
+
+    fun moveRouteStop(stopId: String, direction: Int) {
+        val current = _routeStops.value.toMutableList()
+        val index = current.indexOfFirst { it.id == stopId }
+        if (index == -1) return
+        val targetIndex = (index + direction).coerceIn(0, current.lastIndex)
+        if (targetIndex == index) return
+        val item = current.removeAt(index)
+        current.add(targetIndex, item)
+        _routeStops.value = current
+        persistRouteStops(current)
+    }
+
+    fun toggleRouteStopCompleted(stopId: String) {
+        val updated = _routeStops.value.map { stop ->
+            if (stop.id == stopId) stop.copy(isCompleted = !stop.isCompleted) else stop
+        }
+        _routeStops.value = updated
+        persistRouteStops(updated)
+    }
+
+    /**
+     * Optimizes the current route using nearest-neighbor ordering and returns km saved.
+     */
+    fun optimizeRouteStops(): Double {
+        val before = RouteOptimizer.calculateSummary(_routeStops.value).totalDistanceKm
+        val optimized = RouteOptimizer.optimizeOrder(_routeStops.value, keepOriginFixed = true)
+        val after = RouteOptimizer.calculateSummary(optimized).totalDistanceKm
+        _routeStops.value = optimized
+        persistRouteStops(optimized)
+        return (before - after).coerceAtLeast(0.0)
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null
@@ -536,6 +599,9 @@ class DroporaRepository(context: Context) {
         val seededAllocations = SampleData.initialAllocations()
         _allocations.value = seededAllocations
         persistAllocations(seededAllocations)
+        val seededStops = RouteOptimizer.defaultRouteStops()
+        _routeStops.value = seededStops
+        persistRouteStops(seededStops)
     }
 
     private fun generateUniqueTrackingCode(): String {
@@ -663,6 +729,24 @@ class DroporaRepository(context: Context) {
         }
     }
 
+    private fun loadRouteStops(): List<RouteStop> {
+        val raw = prefs.getString(KEY_ROUTE_STOPS, null)
+        if (raw.isNullOrBlank()) {
+            val seeded = RouteOptimizer.defaultRouteStops()
+            persistRouteStops(seeded)
+            return seeded
+        }
+        return runCatching { json.decodeFromString<List<RouteStop>>(raw) }
+            .getOrElse { RouteOptimizer.defaultRouteStops() }
+    }
+
+    private fun persistRouteStops(stops: List<RouteStop>) {
+        runCatching {
+            val encoded = json.encodeToString(stops)
+            prefs.edit().putString(KEY_ROUTE_STOPS, encoded).apply()
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "dropora_prefs"
         private const val KEY_DROPS = "drops_json"
@@ -672,5 +756,6 @@ class DroporaRepository(context: Context) {
         private const val KEY_RESOURCES = "relief_resources_json"
         private const val KEY_VOLUNTEERS = "volunteers_json"
         private const val KEY_ALLOCATIONS = "material_allocations_json"
+        private const val KEY_ROUTE_STOPS = "route_stops_json"
     }
 }

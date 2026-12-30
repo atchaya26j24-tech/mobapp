@@ -84,6 +84,7 @@ fun VolunteerScreen(
     onAdvanceStatus: (String) -> Unit,
     onOpenReliefManagement: () -> Unit = {},
     onOpenReliefResources: () -> Unit = {},
+    onOpenRoutePlanner: () -> Unit = {},
     onOpenDropDetail: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -362,6 +363,15 @@ fun VolunteerScreen(
                                 modifier = Modifier
                                     .padding(top = 4.dp)
                                     .clickable(onClick = onOpenReliefResources)
+                            )
+                            Text(
+                                text = "Plan multi-stop route (${uiState.routeStops.size} stops) →",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = RoyalBlue,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .clickable(onClick = onOpenRoutePlanner)
                             )
                         }
                         Icon(
