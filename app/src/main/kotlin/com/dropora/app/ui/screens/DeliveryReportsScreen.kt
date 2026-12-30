@@ -96,8 +96,8 @@ fun DeliveryReportsScreen(
     onBack: () -> Unit,
     onOpenDropDetail: (String) -> Unit,
     onShowMessage: (String) -> Unit,
-    onReportExported: (format: String, recordCount: Int) -> Unit = { _, _ -> },
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onReportExported: (format: String, recordCount: Int) -> Unit = { _, _ -> }
 ) {
     val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Analytics, 1 = History
