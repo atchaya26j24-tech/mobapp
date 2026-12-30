@@ -24,8 +24,8 @@ Dropora uses a modern **Blue, White & Orange** Material 3 palette:
 - **Smart Locker Hubs**: Nearby Dropora hub directory with search, "Open now" filter, locker availability bars, service tags, and quick "Set Pickup" / "Set Drop" handoff to the booking form.
 - **Role-Based Access (Sender, Volunteer & Admin)**:
   - **Sender (`USER`)**: Home dashboard, create drops, track shipments, browse hubs.
-  - **Volunteer (`VOLUNTEER`)**: Dedicated **Volunteer Hub** (`Tasks` tab) to claim/release unassigned pickups, advance delivery status, and track completed courier points.
-  - **Admin (`ADMIN`)**: Dedicated **Admin Console** (`Admin` tab) with network KPIs, order assignment/reassignment to volunteers, hub Open/Closed & locker availability controls, status breakdown bars, and active volunteer roster.
+  - **Volunteer (`VOLUNTEER`)**: Dedicated **Volunteer Dashboard** (`Tasks` tab) with a daily goal ring gauge, streak & rank progress bar, priority Express pickup spotlight, **Pool / My Tasks / Stats** tabs, weekly deliveries chart, claim/release pickups, and status progression.
+  - **Admin (`ADMIN`)**: Dedicated **Admin Dashboard** (`Admin` tab) with a command center banner, 4-KPI grid, animated **Donut Order Distribution** chart, **Weekly Drop Volume** bar chart, volunteer roster & workload bars, searchable Orders tab with Unassigned filter, and live Hubs Open/Closed & locker controls.
   - Selectable on **Login** & **Sign Up**, and instantly switchable from **Profile → Account Role**.
 - **Profile, Edit Profile & Settings**: Blue gradient user hero card with custom avatar badge color, bio, member-since badge, shipment stats grid, Account Details card, dedicated full-screen **Edit Profile** page (avatar color picker, validation, unsaved-changes guard), Light / Dark / System theme switcher, delivery alerts toggle, Welcome replay, demo data reset, and Sign Out.
 - **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
@@ -53,7 +53,8 @@ app/src/main/kotlin/com/dropora/app/
 └── ui/
     ├── DroporaApp.kt         # Scaffold, Bottom NavigationBar, FAB, NavHost
     ├── components/
-    │   └── DroporaComponents.kt
+    │   ├── DroporaComponents.kt
+    │   └── DashboardCharts.kt
     ├── screens/
     │   ├── SplashScreen.kt
     │   ├── WelcomeScreen.kt
