@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dropora.app.data.DroporaRepository
 import com.dropora.app.ui.DroporaApp
+import com.dropora.app.ui.screens.ForgotPasswordScreen
 import com.dropora.app.ui.screens.LoginScreen
 import com.dropora.app.ui.screens.SignUpScreen
 import com.dropora.app.ui.screens.SplashScreen
@@ -33,6 +34,7 @@ private enum class LaunchStage {
     WELCOME,
     LOGIN,
     SIGN_UP,
+    FORGOT_PASSWORD,
     MAIN
 }
 
@@ -50,6 +52,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             var stage by rememberSaveable { mutableStateOf(LaunchStage.SPLASH) }
+            var resetEmailDraft by rememberSaveable { mutableStateOf("") }
+            var loginInfoBanner by rememberSaveable { mutableStateOf<String?>(null) }
 
             DroporaTheme(themeMode = uiState.settings.themeMode) {
                 AnimatedContent(
@@ -62,13 +66,16 @@ class MainActivity : ComponentActivity() {
                                         fadeOut(tween(340)) + scaleOut(targetScale = 1.04f, animationSpec = tween(340))
                                     )
                             }
-                            targetState == LaunchStage.MAIN || targetState == LaunchStage.SIGN_UP -> {
+                            targetState == LaunchStage.MAIN ||
+                                targetState == LaunchStage.SIGN_UP ||
+                                targetState == LaunchStage.FORGOT_PASSWORD -> {
                                 (fadeIn(tween(360)) + slideInHorizontally(tween(360)) { it / 6 })
                                     .togetherWith(
                                         fadeOut(tween(260)) + slideOutHorizontally(tween(260)) { -it / 6 }
                                     )
                             }
-                            initialState == LaunchStage.SIGN_UP && targetState == LaunchStage.LOGIN -> {
+                            (initialState == LaunchStage.SIGN_UP || initialState == LaunchStage.FORGOT_PASSWORD) &&
+                                targetState == LaunchStage.LOGIN -> {
                                 (fadeIn(tween(340)) + slideInHorizontally(tween(340)) { -it / 6 })
                                     .togetherWith(
                                         fadeOut(tween(260)) + slideOutHorizontally(tween(260)) { it / 6 }
@@ -112,8 +119,11 @@ class MainActivity : ComponentActivity() {
                                 themeMode = uiState.settings.themeMode,
                                 initialEmail = uiState.settings.userEmail,
                                 initialRememberMe = uiState.settings.rememberMe,
+                                infoBanner = loginInfoBanner,
                                 onBack = { stage = LaunchStage.WELCOME },
+                                onVerifyPassword = viewModel::verifyStoredPassword,
                                 onSignIn = { email, displayName, rememberMe ->
+                                    loginInfoBanner = null
                                     viewModel.signIn(
                                         email = email,
                                         displayName = displayName,
@@ -122,23 +132,46 @@ class MainActivity : ComponentActivity() {
                                     stage = LaunchStage.MAIN
                                 },
                                 onContinueAsGuest = {
+                                    loginInfoBanner = null
                                     viewModel.signInAsGuest()
                                     stage = LaunchStage.MAIN
                                 },
-                                onOpenSignUp = { stage = LaunchStage.SIGN_UP }
+                                onOpenSignUp = {
+                                    loginInfoBanner = null
+                                    stage = LaunchStage.SIGN_UP
+                                },
+                                onOpenForgotPassword = { typedEmail ->
+                                    loginInfoBanner = null
+                                    resetEmailDraft = typedEmail.ifBlank { uiState.settings.userEmail }
+                                    stage = LaunchStage.FORGOT_PASSWORD
+                                }
                             )
                         }
                         LaunchStage.SIGN_UP -> {
                             SignUpScreen(
                                 themeMode = uiState.settings.themeMode,
                                 onBackToLogin = { stage = LaunchStage.LOGIN },
-                                onAccountCreated = { fullName, email, phone ->
+                                onAccountCreated = { fullName, email, phone, password ->
+                                    loginInfoBanner = null
                                     viewModel.registerAccount(
                                         fullName = fullName,
                                         email = email,
-                                        phone = phone
+                                        phone = phone,
+                                        password = password
                                     )
                                     stage = LaunchStage.MAIN
+                                }
+                            )
+                        }
+                        LaunchStage.FORGOT_PASSWORD -> {
+                            ForgotPasswordScreen(
+                                themeMode = uiState.settings.themeMode,
+                                initialEmail = resetEmailDraft,
+                                onBackToLogin = { stage = LaunchStage.LOGIN },
+                                onPasswordResetSuccess = { email, newPassword ->
+                                    viewModel.resetPassword(email, newPassword)
+                                    loginInfoBanner = "Password updated for $email. Sign in with your new password."
+                                    stage = LaunchStage.LOGIN
                                 }
                             )
                         }
@@ -148,6 +181,7 @@ class MainActivity : ComponentActivity() {
                                 onOpenWelcome = { stage = LaunchStage.WELCOME },
                                 onSignOut = {
                                     viewModel.signOut()
+                                    loginInfoBanner = null
                                     stage = LaunchStage.LOGIN
                                 }
                             )

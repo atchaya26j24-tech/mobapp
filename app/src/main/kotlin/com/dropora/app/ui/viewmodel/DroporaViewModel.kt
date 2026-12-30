@@ -224,7 +224,7 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
-    fun registerAccount(fullName: String, email: String, phone: String) {
+    fun registerAccount(fullName: String, email: String, phone: String, password: String? = null) {
         val current = _uiState.value.settings
         val next = current.copy(
             userName = fullName.trim().ifEmpty { current.userName },
@@ -232,10 +232,30 @@ class DroporaViewModel(
             userPhone = phone.trim().ifEmpty { current.userPhone },
             hasSeenWelcome = true,
             isLoggedIn = true,
-            rememberMe = true
+            rememberMe = true,
+            passwordHash = password?.let { com.dropora.app.data.AuthValidator.hashPassword(it) }
+                ?: current.passwordHash
         )
         repository.updateSettings(next)
         syncFromRepository()
+    }
+
+    fun resetPassword(email: String, newPassword: String) {
+        val current = _uiState.value.settings
+        val normalizedEmail = email.trim().ifEmpty { current.userEmail }
+        val next = current.copy(
+            userEmail = normalizedEmail,
+            passwordHash = com.dropora.app.data.AuthValidator.hashPassword(newPassword)
+        )
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun verifyStoredPassword(email: String, password: String): Boolean {
+        val current = _uiState.value.settings
+        val savedHash = current.passwordHash ?: return true
+        if (!email.trim().equals(current.userEmail, ignoreCase = true)) return true
+        return com.dropora.app.data.AuthValidator.hashPassword(password) == savedHash
     }
 
     fun updateProfile(

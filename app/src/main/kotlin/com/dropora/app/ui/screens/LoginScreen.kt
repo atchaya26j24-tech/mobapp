@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -96,10 +95,13 @@ fun LoginScreen(
     themeMode: ThemeMode,
     initialEmail: String = "",
     initialRememberMe: Boolean = true,
+    infoBanner: String? = null,
     onBack: (() -> Unit)? = null,
+    onVerifyPassword: (email: String, password: String) -> Boolean = { _, _ -> true },
     onSignIn: (email: String, displayName: String?, rememberMe: Boolean) -> Unit,
     onContinueAsGuest: () -> Unit,
     onOpenSignUp: () -> Unit = {},
+    onOpenForgotPassword: (email: String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Crisp white status bar icons over Deep Navy hero top
@@ -130,8 +132,7 @@ fun LoginScreen(
     var passwordError by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
-    var showForgotDialog by remember { mutableStateOf(false) }
-    var resetMessage by remember { mutableStateOf<String?>(null) }
+    var resetMessage by remember(infoBanner) { mutableStateOf(infoBanner) }
 
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -141,6 +142,11 @@ fun LoginScreen(
         emailError = result.emailError
         passwordError = result.passwordError
         if (!result.isValid || isLoading) return
+
+        if (!onVerifyPassword(email.trim(), password)) {
+            passwordError = "Incorrect password. Try Forgot password?"
+            return
+        }
 
         focusManager.clearFocus()
         isLoading = true
@@ -413,7 +419,7 @@ fun LoginScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    TextButton(onClick = { showForgotDialog = true }) {
+                    TextButton(onClick = { onOpenForgotPassword(email.trim()) }) {
                         Text(
                             text = "Forgot password?",
                             style = MaterialTheme.typography.labelMedium,
@@ -570,62 +576,6 @@ fun LoginScreen(
             )
             Spacer(modifier = Modifier.height(12.dp))
         }
-    }
-
-    // Forgot Password Dialog
-    if (showForgotDialog) {
-        var resetEmail by remember { mutableStateOf(email) }
-        var resetError by remember { mutableStateOf<String?>(null) }
-
-        AlertDialog(
-            onDismissRequest = { showForgotDialog = false },
-            title = { Text("Reset Password") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Enter your email address and we'll send a password reset link.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    OutlinedTextField(
-                        value = resetEmail,
-                        onValueChange = {
-                            resetEmail = it
-                            resetError = null
-                        },
-                        label = { Text("Email Address") },
-                        isError = resetError != null,
-                        supportingText = resetError?.let { { Text(it) } },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val err = AuthValidator.validateEmail(resetEmail)
-                        if (err != null) {
-                            resetError = err
-                        } else {
-                            resetMessage = "Reset link sent to ${resetEmail.trim()}"
-                            showForgotDialog = false
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SunsetOrange,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text("Send Link")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showForgotDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
     }
 }
 

@@ -96,7 +96,7 @@ import kotlinx.coroutines.launch
 fun SignUpScreen(
     themeMode: ThemeMode,
     onBackToLogin: () -> Unit,
-    onAccountCreated: (fullName: String, email: String, phone: String) -> Unit,
+    onAccountCreated: (fullName: String, email: String, phone: String, password: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Crisp white status bar icons over the Deep Navy hero top
@@ -168,7 +168,7 @@ fun SignUpScreen(
         scope.launch {
             delay(550)
             isLoading = false
-            onAccountCreated(fullName.trim(), email.trim(), phone.trim())
+            onAccountCreated(fullName.trim(), email.trim(), phone.trim(), password)
         }
     }
 
@@ -640,7 +640,7 @@ private fun SignUpScreenPreview() {
         SignUpScreen(
             themeMode = ThemeMode.LIGHT,
             onBackToLogin = {},
-            onAccountCreated = { _, _, _ -> }
+            onAccountCreated = { _, _, _, _ -> }
         )
     }
 }

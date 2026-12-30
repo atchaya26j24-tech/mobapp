@@ -116,7 +116,8 @@ data class AppSettings(
     val notificationsEnabled: Boolean = true,
     val hasSeenWelcome: Boolean = false,
     val isLoggedIn: Boolean = false,
-    val rememberMe: Boolean = true
+    val rememberMe: Boolean = true,
+    val passwordHash: String? = null
 )
 
 enum class DropFilter(val label: String) {

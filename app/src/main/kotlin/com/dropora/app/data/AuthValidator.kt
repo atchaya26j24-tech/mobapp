@@ -1,5 +1,8 @@
 package com.dropora.app.data
 
+import java.security.MessageDigest
+import kotlin.random.Random
+
 data class LoginValidationResult(
     val emailError: String? = null,
     val passwordError: String? = null
@@ -23,6 +26,14 @@ data class SignUpValidationResult(
             passwordError == null &&
             confirmPasswordError == null &&
             termsError == null
+}
+
+data class ResetPasswordValidationResult(
+    val passwordError: String? = null,
+    val confirmPasswordError: String? = null
+) {
+    val isValid: Boolean
+        get() = passwordError == null && confirmPasswordError == null
 }
 
 enum class PasswordStrength(val label: String, val score: Float) {
@@ -91,6 +102,39 @@ object AuthValidator {
             criteria >= 1 -> PasswordStrength.MEDIUM
             else -> PasswordStrength.WEAK
         }
+    }
+
+    fun generateOtpCode(random: Random = Random.Default): String {
+        val number = random.nextInt(100_000, 1_000_000)
+        return number.toString()
+    }
+
+    fun validateOtp(input: String, expected: String): String? {
+        val cleaned = input.trim()
+        return when {
+            cleaned.isEmpty() -> "Enter the 6-digit verification code"
+            cleaned.length != 6 || !cleaned.all { it.isDigit() } -> "Code must be 6 digits"
+            cleaned != expected -> "Incorrect code. Please check and try again"
+            else -> null
+        }
+    }
+
+    fun validatePasswordReset(
+        newPassword: String,
+        confirmPassword: String
+    ): ResetPasswordValidationResult = ResetPasswordValidationResult(
+        passwordError = validatePassword(newPassword),
+        confirmPasswordError = when {
+            confirmPassword.isEmpty() -> "Please confirm your new password"
+            confirmPassword != newPassword -> "Passwords do not match"
+            else -> null
+        }
+    )
+
+    fun hashPassword(password: String): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val bytes = digest.digest(password.toByteArray(Charsets.UTF_8))
+        return bytes.joinToString("") { "%02x".format(it) }
     }
 
     fun displayNameFromEmail(email: String): String {
