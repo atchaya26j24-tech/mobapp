@@ -42,6 +42,10 @@ enum class PasswordStrength(val label: String, val score: Float) {
     STRONG("Strong", 1.0f)
 }
 
+/**
+ * Pure-Kotlin input validation, password strength scoring, OTP verification,
+ * and SHA-256 hashing helpers used across Login, Sign Up, and Forgot Password flows.
+ */
 object AuthValidator {
     private val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     private val phoneRegex = Regex("^[+0-9\\s-]{7,18}$")
