@@ -1,0 +1,216 @@
+package com.dropora.app.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.util.UUID
+
+class DroporaRepository(context: Context) {
+
+    private val prefs: SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        prettyPrint = false
+        encodeDefaults = true
+    }
+
+    private val _drops = MutableStateFlow(loadDrops())
+    val drops: StateFlow<List<DropItem>> = _drops.asStateFlow()
+
+    private val _settings = MutableStateFlow(loadSettings())
+    val settings: StateFlow<AppSettings> = _settings.asStateFlow()
+
+    val hubs: List<DropHub> = SampleData.hubs
+
+    fun createDrop(
+        title: String,
+        senderName: String,
+        recipientName: String,
+        recipientPhone: String,
+        pickupAddress: String,
+        dropAddress: String,
+        size: PackageSize,
+        weightKg: Float,
+        speed: DeliverySpeed,
+        isFragile: Boolean,
+        isInsured: Boolean,
+        notes: String
+    ): DropItem {
+        val now = System.currentTimeMillis()
+        val breakdown = FareCalculator.calculate(size, weightKg, speed, isFragile, isInsured)
+        val newDrop = DropItem(
+            id = UUID.randomUUID().toString(),
+            trackingCode = generateUniqueTrackingCode(),
+            title = title.trim(),
+            senderName = senderName.trim(),
+            recipientName = recipientName.trim(),
+            recipientPhone = recipientPhone.trim(),
+            pickupAddress = pickupAddress.trim(),
+            dropAddress = dropAddress.trim(),
+            size = size,
+            weightKg = weightKg,
+            speed = speed,
+            isFragile = isFragile,
+            isInsured = isInsured,
+            notes = notes.trim(),
+            fareUsd = breakdown.total,
+            status = DropStatus.PLACED,
+            etaText = FareCalculator.etaForSpeed(speed),
+            createdAtMillis = now,
+            events = listOf(
+                FareCalculator.eventTemplateForStatus(
+                    status = DropStatus.PLACED,
+                    pickupAddress = pickupAddress,
+                    dropAddress = dropAddress,
+                    timestampLabel = FareCalculator.formatTimestamp(now)
+                )
+            )
+        )
+        val updated = listOf(newDrop) + _drops.value
+        _drops.value = updated
+        persistDrops(updated)
+        return newDrop
+    }
+
+    fun advanceStatus(dropId: String): DropItem? {
+        var result: DropItem? = null
+        val updated = _drops.value.map { item ->
+            if (item.id == dropId) {
+                val next = item.status.nextStatus()
+                if (next != null) {
+                    val event = FareCalculator.eventTemplateForStatus(
+                        status = next,
+                        pickupAddress = item.pickupAddress,
+                        dropAddress = item.dropAddress
+                    )
+                    val newEta = when (next) {
+                        DropStatus.DELIVERED -> "Delivered"
+                        DropStatus.OUT_FOR_DELIVERY -> "Arriving Today · ~25 mins"
+                        DropStatus.IN_TRANSIT -> "In Transit · On Schedule"
+                        DropStatus.PICKED_UP -> item.etaText
+                        else -> item.etaText
+                    }
+                    val modified = item.copy(
+                        status = next,
+                        etaText = newEta,
+                        events = listOf(event) + item.events
+                    )
+                    result = modified
+                    modified
+                } else {
+                    result = item
+                    item
+                }
+            } else {
+                item
+            }
+        }
+        _drops.value = updated
+        persistDrops(updated)
+        return result
+    }
+
+    fun cancelDrop(dropId: String): Boolean {
+        var cancelled = false
+        val updated = _drops.value.map { item ->
+            if (item.id == dropId && item.status.isActive) {
+                cancelled = true
+                val event = FareCalculator.eventTemplateForStatus(
+                    status = DropStatus.CANCELLED,
+                    pickupAddress = item.pickupAddress,
+                    dropAddress = item.dropAddress
+                )
+                item.copy(
+                    status = DropStatus.CANCELLED,
+                    etaText = "Cancelled",
+                    events = listOf(event) + item.events
+                )
+            } else {
+                item
+            }
+        }
+        if (cancelled) {
+            _drops.value = updated
+            persistDrops(updated)
+        }
+        return cancelled
+    }
+
+    fun deleteDrop(dropId: String) {
+        val updated = _drops.value.filterNot { it.id == dropId }
+        _drops.value = updated
+        persistDrops(updated)
+    }
+
+    fun findByTrackingCode(code: String): DropItem? {
+        val normalized = code.trim().uppercase()
+        if (normalized.isEmpty()) return null
+        return _drops.value.firstOrNull {
+            it.trackingCode.equals(normalized, ignoreCase = true) ||
+                it.trackingCode.endsWith(normalized, ignoreCase = true)
+        }
+    }
+
+    fun updateSettings(settings: AppSettings) {
+        _settings.value = settings
+        persistSettings(settings)
+    }
+
+    fun resetSampleData() {
+        val seeded = SampleData.initialDrops()
+        _drops.value = seeded
+        persistDrops(seeded)
+    }
+
+    private fun generateUniqueTrackingCode(): String {
+        val existing = _drops.value.map { it.trackingCode }.toSet()
+        var candidate = FareCalculator.generateTrackingCode()
+        while (candidate in existing) {
+            candidate = FareCalculator.generateTrackingCode()
+        }
+        return candidate
+    }
+
+    private fun loadDrops(): List<DropItem> {
+        val raw = prefs.getString(KEY_DROPS, null)
+        if (raw.isNullOrBlank()) {
+            val seeded = SampleData.initialDrops()
+            persistDrops(seeded)
+            return seeded
+        }
+        return runCatching { json.decodeFromString<List<DropItem>>(raw) }
+            .getOrElse { SampleData.initialDrops() }
+    }
+
+    private fun persistDrops(drops: List<DropItem>) {
+        runCatching {
+            val encoded = json.encodeToString(drops)
+            prefs.edit().putString(KEY_DROPS, encoded).apply()
+        }
+    }
+
+    private fun loadSettings(): AppSettings {
+        val raw = prefs.getString(KEY_SETTINGS, null) ?: return AppSettings()
+        return runCatching { json.decodeFromString<AppSettings>(raw) }
+            .getOrElse { AppSettings() }
+    }
+
+    private fun persistSettings(settings: AppSettings) {
+        runCatching {
+            val encoded = json.encodeToString(settings)
+            prefs.edit().putString(KEY_SETTINGS, encoded).apply()
+        }
+    }
+
+    companion object {
+        private const val PREFS_NAME = "dropora_prefs"
+        private const val KEY_DROPS = "drops_json"
+        private const val KEY_SETTINGS = "settings_json"
+    }
+}

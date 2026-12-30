@@ -1,0 +1,225 @@
+package com.dropora.app.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.dropora.app.data.AppSettings
+import com.dropora.app.data.DeliverySpeed
+import com.dropora.app.data.DropFilter
+import com.dropora.app.data.DropHub
+import com.dropora.app.data.DropItem
+import com.dropora.app.data.DropSort
+import com.dropora.app.data.DropStatus
+import com.dropora.app.data.DroporaRepository
+import com.dropora.app.data.PackageSize
+import com.dropora.app.data.ThemeMode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class CreateDropPrefill(
+    val pickupAddress: String? = null,
+    val dropAddress: String? = null
+)
+
+data class DroporaUiState(
+    val drops: List<DropItem> = emptyList(),
+    val hubs: List<DropHub> = emptyList(),
+    val settings: AppSettings = AppSettings(),
+    val searchQuery: String = "",
+    val selectedFilter: DropFilter = DropFilter.ALL,
+    val selectedSort: DropSort = DropSort.NEWEST,
+    val prefill: CreateDropPrefill = CreateDropPrefill()
+) {
+    val activeDrops: List<DropItem>
+        get() = drops.filter { it.status.isActive }
+
+    val primaryActiveDrop: DropItem?
+        get() = activeDrops.maxByOrNull { it.status.progress }
+
+    val deliveredCount: Int
+        get() = drops.count { it.status == DropStatus.DELIVERED }
+
+    val inTransitCount: Int
+        get() = drops.count { it.status == DropStatus.IN_TRANSIT || it.status == DropStatus.OUT_FOR_DELIVERY }
+
+    val totalSpent: Double
+        get() = drops.filter { it.status != DropStatus.CANCELLED }.sumOf { it.fareUsd }
+
+    val filteredDrops: List<DropItem>
+        get() {
+            val query = searchQuery.trim()
+            val byFilter = drops.filter { drop ->
+                when (selectedFilter) {
+                    DropFilter.ALL -> true
+                    DropFilter.ACTIVE -> drop.status.isActive
+                    DropFilter.IN_TRANSIT ->
+                        drop.status == DropStatus.IN_TRANSIT || drop.status == DropStatus.OUT_FOR_DELIVERY
+                    DropFilter.DELIVERED -> drop.status == DropStatus.DELIVERED
+                    DropFilter.CANCELLED -> drop.status == DropStatus.CANCELLED
+                }
+            }
+            val bySearch = if (query.isEmpty()) {
+                byFilter
+            } else {
+                byFilter.filter { drop ->
+                    drop.title.contains(query, ignoreCase = true) ||
+                        drop.trackingCode.contains(query, ignoreCase = true) ||
+                        drop.recipientName.contains(query, ignoreCase = true) ||
+                        drop.dropAddress.contains(query, ignoreCase = true) ||
+                        drop.pickupAddress.contains(query, ignoreCase = true)
+                }
+            }
+            return when (selectedSort) {
+                DropSort.NEWEST -> bySearch.sortedByDescending { it.createdAtMillis }
+                DropSort.HIGHEST_FARE -> bySearch.sortedByDescending { it.fareUsd }
+                DropSort.STATUS -> bySearch.sortedByDescending { it.status.stepIndex }
+            }
+        }
+}
+
+class DroporaViewModel(
+    private val repository: DroporaRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(
+        DroporaUiState(
+            drops = repository.drops.value,
+            hubs = repository.hubs,
+            settings = repository.settings.value
+        )
+    )
+    val uiState: StateFlow<DroporaUiState> = _uiState.asStateFlow()
+
+    fun updateSearchQuery(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+    }
+
+    fun selectFilter(filter: DropFilter) {
+        _uiState.update { it.copy(selectedFilter = filter) }
+    }
+
+    fun selectSort(sort: DropSort) {
+        _uiState.update { it.copy(selectedSort = sort) }
+    }
+
+    fun setPrefill(pickupAddress: String? = null, dropAddress: String? = null) {
+        _uiState.update {
+            it.copy(
+                prefill = CreateDropPrefill(
+                    pickupAddress = pickupAddress,
+                    dropAddress = dropAddress
+                )
+            )
+        }
+    }
+
+    fun clearPrefill() {
+        _uiState.update { it.copy(prefill = CreateDropPrefill()) }
+    }
+
+    fun createDrop(
+        title: String,
+        senderName: String,
+        recipientName: String,
+        recipientPhone: String,
+        pickupAddress: String,
+        dropAddress: String,
+        size: PackageSize,
+        weightKg: Float,
+        speed: DeliverySpeed,
+        isFragile: Boolean,
+        isInsured: Boolean,
+        notes: String
+    ): DropItem {
+        val created = repository.createDrop(
+            title = title,
+            senderName = senderName,
+            recipientName = recipientName,
+            recipientPhone = recipientPhone,
+            pickupAddress = pickupAddress,
+            dropAddress = dropAddress,
+            size = size,
+            weightKg = weightKg,
+            speed = speed,
+            isFragile = isFragile,
+            isInsured = isInsured,
+            notes = notes
+        )
+        syncFromRepository()
+        clearPrefill()
+        return created
+    }
+
+    fun advanceDropStatus(dropId: String): DropItem? {
+        val updated = repository.advanceStatus(dropId)
+        syncFromRepository()
+        return updated
+    }
+
+    fun cancelDrop(dropId: String): Boolean {
+        val ok = repository.cancelDrop(dropId)
+        syncFromRepository()
+        return ok
+    }
+
+    fun deleteDrop(dropId: String) {
+        repository.deleteDrop(dropId)
+        syncFromRepository()
+    }
+
+    fun findByTrackingCode(code: String): DropItem? = repository.findByTrackingCode(code)
+
+    fun updateThemeMode(mode: ThemeMode) {
+        val next = _uiState.value.settings.copy(themeMode = mode)
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun toggleNotifications(enabled: Boolean) {
+        val next = _uiState.value.settings.copy(notificationsEnabled = enabled)
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun updateProfile(
+        userName: String,
+        userEmail: String,
+        userPhone: String,
+        defaultPickupAddress: String
+    ) {
+        val next = _uiState.value.settings.copy(
+            userName = userName.trim().ifEmpty { _uiState.value.settings.userName },
+            userEmail = userEmail.trim().ifEmpty { _uiState.value.settings.userEmail },
+            userPhone = userPhone.trim().ifEmpty { _uiState.value.settings.userPhone },
+            defaultPickupAddress = defaultPickupAddress.trim()
+                .ifEmpty { _uiState.value.settings.defaultPickupAddress }
+        )
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
+    fun resetSampleData() {
+        repository.resetSampleData()
+        syncFromRepository()
+    }
+
+    private fun syncFromRepository() {
+        _uiState.update {
+            it.copy(
+                drops = repository.drops.value,
+                settings = repository.settings.value
+            )
+        }
+    }
+
+    class Factory(private val repository: DroporaRepository) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass.isAssignableFrom(DroporaViewModel::class.java)) {
+                return DroporaViewModel(repository) as T
+            }
+            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
+}

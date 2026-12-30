@@ -1,0 +1,280 @@
+package com.dropora.app.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocalShipping
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.dropora.app.ui.screens.CreateDropScreen
+import com.dropora.app.ui.screens.DropDetailScreen
+import com.dropora.app.ui.screens.DropsScreen
+import com.dropora.app.ui.screens.HomeScreen
+import com.dropora.app.ui.screens.HubsScreen
+import com.dropora.app.ui.screens.ProfileScreen
+import com.dropora.app.ui.viewmodel.DroporaViewModel
+import kotlinx.coroutines.launch
+
+private object Routes {
+    const val HOME = "home"
+    const val DROPS = "drops"
+    const val HUBS = "hubs"
+    const val PROFILE = "profile"
+    const val CREATE = "create"
+    const val DETAIL = "detail/{dropId}"
+
+    fun detail(dropId: String) = "detail/$dropId"
+}
+
+private data class BottomTab(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+)
+
+private val bottomTabs = listOf(
+    BottomTab(Routes.HOME, "Home", Icons.Rounded.Home),
+    BottomTab(Routes.DROPS, "Drops", Icons.Rounded.LocalShipping),
+    BottomTab(Routes.HUBS, "Hubs", Icons.Rounded.Storefront),
+    BottomTab(Routes.PROFILE, "Profile", Icons.Rounded.Person)
+)
+
+@Composable
+fun DroporaApp(viewModel: DroporaViewModel) {
+    val navController = rememberNavController()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val showBottomBar = currentRoute in bottomTabs.map { it.route }
+    val showFab = currentRoute == Routes.HOME || currentRoute == Routes.DROPS
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    fun showMessage(message: String) {
+        scope.launch {
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    fun navigateToTab(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            if (showFab) {
+                ExtendedFloatingActionButton(
+                    onClick = {
+                        viewModel.clearPrefill()
+                        navController.navigate(Routes.CREATE)
+                    },
+                    icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                    text = { Text("New Drop") },
+                    shape = RoundedCornerShape(16.dp),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        },
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 2.dp
+                ) {
+                    bottomTabs.forEach { tab ->
+                        val selected = currentRoute == tab.route
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { navigateToTab(tab.route) },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = if (showBottomBar) innerPadding.calculateBottomPadding() else 0.dp)
+        ) {
+            NavHost(
+                navController = navController,
+                startDestination = Routes.HOME
+            ) {
+                composable(Routes.HOME) {
+                    HomeScreen(
+                        uiState = uiState,
+                        onCreateDrop = {
+                            viewModel.clearPrefill()
+                            navController.navigate(Routes.CREATE)
+                        },
+                        onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
+                        onOpenDropsTab = { navigateToTab(Routes.DROPS) },
+                        onOpenHubsTab = { navigateToTab(Routes.HUBS) },
+                        onTrackLookup = { code ->
+                            val found = viewModel.findByTrackingCode(code)
+                            if (found != null) {
+                                navController.navigate(Routes.detail(found.id))
+                            } else {
+                                showMessage("No parcel found matching \"$code\"")
+                            }
+                        },
+                        modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                    )
+                }
+
+                composable(Routes.DROPS) {
+                    DropsScreen(
+                        uiState = uiState,
+                        onSearchChange = viewModel::updateSearchQuery,
+                        onFilterSelect = viewModel::selectFilter,
+                        onSortSelect = viewModel::selectSort,
+                        onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
+                        onCreateDrop = {
+                            viewModel.clearPrefill()
+                            navController.navigate(Routes.CREATE)
+                        },
+                        modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                    )
+                }
+
+                composable(Routes.HUBS) {
+                    HubsScreen(
+                        uiState = uiState,
+                        onUseAsPickup = { hub ->
+                            viewModel.setPrefill(pickupAddress = hub.address)
+                            navController.navigate(Routes.CREATE)
+                        },
+                        onUseAsDrop = { hub ->
+                            viewModel.setPrefill(dropAddress = hub.address)
+                            navController.navigate(Routes.CREATE)
+                        },
+                        modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                    )
+                }
+
+                composable(Routes.PROFILE) {
+                    ProfileScreen(
+                        uiState = uiState,
+                        onSelectTheme = viewModel::updateThemeMode,
+                        onToggleNotifications = viewModel::toggleNotifications,
+                        onUpdateProfile = { name, email, phone, address ->
+                            viewModel.updateProfile(name, email, phone, address)
+                            showMessage("Profile updated")
+                        },
+                        onResetDemoData = {
+                            viewModel.resetSampleData()
+                            showMessage("Sample shipments restored")
+                        },
+                        modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                    )
+                }
+
+                composable(Routes.CREATE) {
+                    CreateDropScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onConfirmDrop = { title, sender, recipient, phone, pickup, drop, size, weight, speed, fragile, insured, notes ->
+                            val created = viewModel.createDrop(
+                                title = title,
+                                senderName = sender,
+                                recipientName = recipient,
+                                recipientPhone = phone,
+                                pickupAddress = pickup,
+                                dropAddress = drop,
+                                size = size,
+                                weightKg = weight,
+                                speed = speed,
+                                isFragile = fragile,
+                                isInsured = insured,
+                                notes = notes
+                            )
+                            navController.popBackStack()
+                            navController.navigate(Routes.detail(created.id))
+                            showMessage("Drop ${created.trackingCode} scheduled!")
+                            created
+                        }
+                    )
+                }
+
+                composable(
+                    route = Routes.DETAIL,
+                    arguments = listOf(navArgument("dropId") { type = NavType.StringType })
+                ) { entry ->
+                    val dropId = entry.arguments?.getString("dropId").orEmpty()
+                    val drop = uiState.drops.firstOrNull { it.id == dropId }
+                    DropDetailScreen(
+                        drop = drop,
+                        onBack = { navController.popBackStack() },
+                        onAdvanceStatus = { id ->
+                            val updated = viewModel.advanceDropStatus(id)
+                            if (updated != null) {
+                                showMessage("Updated to ${updated.status.label}")
+                            }
+                        },
+                        onCancelDrop = { id ->
+                            if (viewModel.cancelDrop(id)) {
+                                showMessage("Drop cancelled")
+                            }
+                        },
+                        onDeleteDrop = { id ->
+                            viewModel.deleteDrop(id)
+                            navController.popBackStack()
+                            showMessage("Drop deleted")
+                        },
+                        onCopiedTrackingCode = { code ->
+                            showMessage("Copied $code")
+                        }
+                    )
+                }
+            }
+        }
+    }
+}

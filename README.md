@@ -1,1 +1,64 @@
-# mobapp
+# Dropora
+
+A modern Android parcel drop and live delivery tracker built with **Kotlin**, **Jetpack Compose**, and **Material 3**.
+
+## Features
+
+- **Home Dashboard**: Greeting header, quick Track-by-ID lookup, hero active delivery card with animated progress bar, quick actions, and recent drops feed.
+- **Create Drop**: Interactive parcel booking form with package size cards, weight slider, Eco / Standard / Express delivery speeds, fragile & insurance protection toggles, live fare breakdown, validation, and instant `DRP-XXXXXX` tracking ID generation.
+- **Live Tracking & Drop Details**: Copyable tracking code, route summary, package specifications, full vertical tracking timeline, one-tap status progression (`Order Placed` → `Picked Up` → `In Transit` → `Out for Delivery` → `Delivered`), and cancel/delete confirmation dialogs.
+- **Drops History**: Searchable shipments list with status filter chips (`All`, `Active`, `In Transit`, `Delivered`, `Cancelled`) and sorting (`Newest`, `Highest Fare`, `Progress`).
+- **Smart Locker Hubs**: Nearby Dropora hub directory with search, "Open now" filter, locker availability bars, service tags, and quick "Set Pickup" / "Set Drop" handoff to the booking form.
+- **Profile & Settings**: Shipment stats grid, editable profile and default pickup address, Light / Dark / System theme switcher, delivery alerts toggle, and demo data reset.
+- **Local Persistence**: Shipments and user settings are stored locally with `SharedPreferences` + `kotlinx.serialization.json`.
+
+## Tech Stack
+
+- **Language**: Kotlin 2.3.21
+- **UI**: Jetpack Compose + Material 3 (Compose BOM `2026.06.01`)
+- **Navigation**: Navigation Compose `2.9.7`
+- **State & Architecture**: MVVM with `ViewModel`, `StateFlow`, and `collectAsStateWithLifecycle`
+- **Persistence**: `SharedPreferences` + `kotlinx-serialization-json` `1.11.0`
+- **Build**: Gradle 9.5.0, Android Gradle Plugin 9.0.1, `compileSdk = 36`, `minSdk = 24`, JVM 17
+
+## Project Structure
+
+```text
+app/src/main/kotlin/com/dropora/app/
+├── MainActivity.kt
+├── data/
+│   ├── Models.kt             # DropItem, DropStatus, DropHub, AppSettings, enums
+│   ├── FareCalculator.kt     # Fare breakdown, tracking code generator, event templates
+│   ├── SampleData.kt         # Pre-seeded demo shipments and smart locker hubs
+│   └── DroporaRepository.kt  # StateFlow + SharedPreferences JSON persistence
+└── ui/
+    ├── DroporaApp.kt         # Scaffold, Bottom NavigationBar, FAB, NavHost
+    ├── components/
+    │   └── DroporaComponents.kt
+    ├── screens/
+    │   ├── HomeScreen.kt
+    │   ├── DropsScreen.kt
+    │   ├── CreateDropScreen.kt
+    │   ├── DropDetailScreen.kt
+    │   ├── HubsScreen.kt
+    │   └── ProfileScreen.kt
+    ├── theme/
+    │   ├── Color.kt
+    │   ├── Theme.kt
+    │   └── Type.kt
+    └── viewmodel/
+        └── DroporaViewModel.kt
+```
+
+## Build & Run
+
+```powershell
+# Run unit tests
+.\gradlew.bat testDebugUnitTest
+
+# Build debug APK
+.\gradlew.bat assembleDebug
+```
+
+The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+Open the folder in **Android Studio** to run directly on an emulator or physical device.

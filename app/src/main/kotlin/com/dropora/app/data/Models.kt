@@ -1,0 +1,131 @@
+package com.dropora.app.data
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class DropStatus(
+    val label: String,
+    val shortLabel: String,
+    val stepIndex: Int,
+    val progress: Float
+) {
+    PLACED(label = "Order Placed", shortLabel = "Placed", stepIndex = 0, progress = 0.16f),
+    PICKED_UP(label = "Picked Up", shortLabel = "Picked Up", stepIndex = 1, progress = 0.36f),
+    IN_TRANSIT(label = "In Transit", shortLabel = "In Transit", stepIndex = 2, progress = 0.62f),
+    OUT_FOR_DELIVERY(label = "Out for Delivery", shortLabel = "Out for Delivery", stepIndex = 3, progress = 0.84f),
+    DELIVERED(label = "Delivered", shortLabel = "Delivered", stepIndex = 4, progress = 1.0f),
+    CANCELLED(label = "Cancelled", shortLabel = "Cancelled", stepIndex = -1, progress = 0.0f);
+
+    val isActive: Boolean
+        get() = this != DELIVERED && this != CANCELLED
+
+    fun nextStatus(): DropStatus? = when (this) {
+        PLACED -> PICKED_UP
+        PICKED_UP -> IN_TRANSIT
+        IN_TRANSIT -> OUT_FOR_DELIVERY
+        OUT_FOR_DELIVERY -> DELIVERED
+        DELIVERED, CANCELLED -> null
+    }
+}
+
+@Serializable
+enum class PackageSize(
+    val label: String,
+    val dimensionHint: String,
+    val maxWeightKg: Float,
+    val baseFee: Double
+) {
+    SMALL("Small", "Fits in mailbox · up to 2 kg", 2f, 4.99),
+    MEDIUM("Medium", "Shoebox size · up to 8 kg", 8f, 8.99),
+    LARGE("Large", "Cabin crate · up to 20 kg", 20f, 15.99),
+    XL("Extra Large", "Oversized box · up to 35 kg", 35f, 24.99)
+}
+
+@Serializable
+enum class DeliverySpeed(
+    val label: String,
+    val etaLabel: String,
+    val description: String,
+    val multiplier: Double
+) {
+    ECO("Eco Drop", "3–5 days", "Lowest carbon route", 0.85),
+    STANDARD("Standard", "1–2 days", "Reliable door-to-door", 1.0),
+    EXPRESS("Express", "Same day", "Priority courier dispatch", 1.65)
+}
+
+@Serializable
+enum class ThemeMode(val label: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark")
+}
+
+@Serializable
+data class TrackingEvent(
+    val status: DropStatus,
+    val title: String,
+    val description: String,
+    val location: String,
+    val timestampLabel: String
+)
+
+@Serializable
+data class DropItem(
+    val id: String,
+    val trackingCode: String,
+    val title: String,
+    val senderName: String,
+    val recipientName: String,
+    val recipientPhone: String,
+    val pickupAddress: String,
+    val dropAddress: String,
+    val size: PackageSize,
+    val weightKg: Float,
+    val speed: DeliverySpeed,
+    val isFragile: Boolean,
+    val isInsured: Boolean,
+    val notes: String = "",
+    val fareUsd: Double,
+    val status: DropStatus,
+    val etaText: String,
+    val createdAtMillis: Long,
+    val events: List<TrackingEvent>
+)
+
+@Serializable
+data class DropHub(
+    val id: String,
+    val name: String,
+    val neighborhood: String,
+    val address: String,
+    val distanceKm: Double,
+    val hours: String,
+    val availableLockers: Int,
+    val totalLockers: Int,
+    val services: List<String>,
+    val isOpenNow: Boolean
+)
+
+@Serializable
+data class AppSettings(
+    val userName: String = "Atchaya Govind",
+    val userEmail: String = "atchaya@dropora.app",
+    val userPhone: String = "+91 98400 12345",
+    val defaultPickupAddress: String = "42 Lakeview Tech Park, Block B, Chennai",
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val notificationsEnabled: Boolean = true
+)
+
+enum class DropFilter(val label: String) {
+    ALL("All"),
+    ACTIVE("Active"),
+    IN_TRANSIT("In Transit"),
+    DELIVERED("Delivered"),
+    CANCELLED("Cancelled")
+}
+
+enum class DropSort(val label: String) {
+    NEWEST("Newest"),
+    HIGHEST_FARE("Highest Fare"),
+    STATUS("Progress")
+}
