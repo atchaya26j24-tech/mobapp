@@ -95,18 +95,18 @@ import kotlinx.coroutines.launch
 @Composable
 fun LoginScreen(
     themeMode: ThemeMode,
+    onSignIn: (email: String, displayName: String?, rememberMe: Boolean, role: UserRole) -> Unit,
+    onContinueAsGuest: (role: UserRole) -> Unit,
+    modifier: Modifier = Modifier,
     initialEmail: String = "",
     initialRememberMe: Boolean = true,
     initialRole: UserRole = UserRole.USER,
     infoBanner: String? = null,
     onBack: (() -> Unit)? = null,
     onVerifyPassword: (email: String, password: String) -> Boolean = { _, _ -> true },
-    onSignIn: (email: String, displayName: String?, rememberMe: Boolean, role: UserRole) -> Unit,
     onSignInWithPassword: ((email: String, password: String, rememberMe: Boolean, role: UserRole) -> Unit)? = null,
-    onContinueAsGuest: (role: UserRole) -> Unit,
     onOpenSignUp: () -> Unit = {},
-    onOpenForgotPassword: (email: String) -> Unit = {},
-    modifier: Modifier = Modifier
+    onOpenForgotPassword: (email: String) -> Unit = {}
 ) {
     // Crisp white status bar icons over Deep Navy hero top
     val view = LocalView.current
