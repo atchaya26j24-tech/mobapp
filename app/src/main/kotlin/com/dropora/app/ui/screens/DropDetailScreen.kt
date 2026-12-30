@@ -80,8 +80,8 @@ fun DropDetailScreen(
     onCancelDrop: (String) -> Unit,
     onDeleteDrop: (String) -> Unit,
     onCopiedTrackingCode: (String) -> Unit,
-    onOpenLiveTracking: (String) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenLiveTracking: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     var showCancelDialog by remember { mutableStateOf(false) }
