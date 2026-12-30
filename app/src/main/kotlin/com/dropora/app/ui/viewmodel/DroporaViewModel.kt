@@ -182,6 +182,12 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun completeWelcome() {
+        val next = _uiState.value.settings.copy(hasSeenWelcome = true)
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
     fun updateProfile(
         userName: String,
         userEmail: String,

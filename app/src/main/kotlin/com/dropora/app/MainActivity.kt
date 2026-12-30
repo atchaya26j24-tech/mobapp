@@ -10,6 +10,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,8 +22,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dropora.app.data.DroporaRepository
 import com.dropora.app.ui.DroporaApp
 import com.dropora.app.ui.screens.SplashScreen
+import com.dropora.app.ui.screens.WelcomeScreen
 import com.dropora.app.ui.theme.DroporaTheme
 import com.dropora.app.ui.viewmodel.DroporaViewModel
+
+private enum class LaunchStage {
+    SPLASH,
+    WELCOME,
+    MAIN
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,26 +45,60 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            var showSplash by rememberSaveable { mutableStateOf(true) }
+            var stage by rememberSaveable { mutableStateOf(LaunchStage.SPLASH) }
 
             DroporaTheme(themeMode = uiState.settings.themeMode) {
                 AnimatedContent(
-                    targetState = showSplash,
+                    targetState = stage,
                     transitionSpec = {
-                        (fadeIn(animationSpec = tween(420)) + scaleIn(initialScale = 0.98f, animationSpec = tween(420)))
-                            .togetherWith(
-                                fadeOut(animationSpec = tween(360)) + scaleOut(targetScale = 1.04f, animationSpec = tween(360))
-                            )
+                        when {
+                            initialState == LaunchStage.SPLASH -> {
+                                (fadeIn(tween(420)) + scaleIn(initialScale = 0.98f, animationSpec = tween(420)))
+                                    .togetherWith(
+                                        fadeOut(tween(340)) + scaleOut(targetScale = 1.04f, animationSpec = tween(340))
+                                    )
+                            }
+                            targetState == LaunchStage.MAIN -> {
+                                (fadeIn(tween(380)) + slideInHorizontally(tween(380)) { it / 6 })
+                                    .togetherWith(
+                                        fadeOut(tween(280)) + slideOutHorizontally(tween(280)) { -it / 6 }
+                                    )
+                            }
+                            else -> {
+                                fadeIn(tween(340)).togetherWith(fadeOut(tween(280)))
+                            }
+                        }
                     },
-                    label = "splashToApp"
-                ) { isSplashVisible ->
-                    if (isSplashVisible) {
-                        SplashScreen(
-                            themeMode = uiState.settings.themeMode,
-                            onFinished = { showSplash = false }
-                        )
-                    } else {
-                        DroporaApp(viewModel = viewModel)
+                    label = "launchStageTransition"
+                ) { currentStage ->
+                    when (currentStage) {
+                        LaunchStage.SPLASH -> {
+                            SplashScreen(
+                                themeMode = uiState.settings.themeMode,
+                                onFinished = {
+                                    stage = if (uiState.settings.hasSeenWelcome) {
+                                        LaunchStage.MAIN
+                                    } else {
+                                        LaunchStage.WELCOME
+                                    }
+                                }
+                            )
+                        }
+                        LaunchStage.WELCOME -> {
+                            WelcomeScreen(
+                                themeMode = uiState.settings.themeMode,
+                                onGetStarted = {
+                                    viewModel.completeWelcome()
+                                    stage = LaunchStage.MAIN
+                                }
+                            )
+                        }
+                        LaunchStage.MAIN -> {
+                            DroporaApp(
+                                viewModel = viewModel,
+                                onOpenWelcome = { stage = LaunchStage.WELCOME }
+                            )
+                        }
                     }
                 }
             }
