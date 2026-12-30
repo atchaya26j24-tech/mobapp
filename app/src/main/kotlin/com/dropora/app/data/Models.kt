@@ -150,3 +150,56 @@ enum class DropSort(val label: String) {
     HIGHEST_FARE("Highest Fare"),
     STATUS("Progress")
 }
+
+@Serializable
+enum class ReliefCategory(val label: String) {
+    FOOD("Food"),
+    WATER("Water"),
+    MEDICAL("Medical"),
+    SHELTER("Shelter"),
+    CLOTHING("Clothing"),
+    OTHER("Other")
+}
+
+@Serializable
+enum class ReliefUrgency(val label: String) {
+    LOW("Low"),
+    MEDIUM("Medium"),
+    HIGH("High"),
+    CRITICAL("Critical")
+}
+
+@Serializable
+enum class ReliefStatus(val label: String) {
+    SUBMITTED("Submitted"),
+    REVIEWED("Reviewed"),
+    ASSIGNED("Assigned"),
+    FULFILLED("Fulfilled");
+
+    val isOpen: Boolean
+        get() = this != FULFILLED
+
+    fun nextStatus(): ReliefStatus? = when (this) {
+        SUBMITTED -> REVIEWED
+        REVIEWED -> ASSIGNED
+        ASSIGNED -> FULFILLED
+        FULFILLED -> null
+    }
+}
+
+@Serializable
+data class ReliefRequest(
+    val id: String,
+    val requestCode: String,
+    val requesterName: String,
+    val contactPhone: String,
+    val location: String,
+    val category: ReliefCategory,
+    val urgency: ReliefUrgency,
+    val peopleAffected: Int,
+    val itemsNeeded: String,
+    val notes: String = "",
+    val status: ReliefStatus = ReliefStatus.SUBMITTED,
+    val assignedVolunteer: String? = null,
+    val createdAtMillis: Long
+)

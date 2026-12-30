@@ -56,6 +56,12 @@ class FareCalculatorTest {
     }
 
     @Test
+    fun generateReliefCode_matchesReliefFormat() {
+        val code = FareCalculator.generateReliefCode(Random(7))
+        assertTrue("Expected RLF-XXXXXX format, got $code", code.matches(Regex("^RLF-[A-Z2-9]{6}$")))
+    }
+
+    @Test
     fun dropStatus_progressesInExpectedOrder() {
         assertEquals(DropStatus.PICKED_UP, DropStatus.PLACED.nextStatus())
         assertEquals(DropStatus.IN_TRANSIT, DropStatus.PICKED_UP.nextStatus())

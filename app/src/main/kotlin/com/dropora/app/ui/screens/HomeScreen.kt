@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
@@ -77,6 +78,7 @@ fun HomeScreen(
     onOpenDropDetail: (String) -> Unit,
     onOpenDropsTab: () -> Unit,
     onOpenHubsTab: () -> Unit,
+    onOpenReliefRequest: () -> Unit = {},
     onTrackLookup: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -249,6 +251,61 @@ fun HomeScreen(
                     onClick = onOpenDropsTab,
                     modifier = Modifier.weight(1f)
                 )
+            }
+        }
+
+        // Community Relief Aid Request Card
+        item {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenReliefRequest),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                ),
+                border = androidx.compose.foundation.BorderStroke(1.dp, SunsetOrange.copy(alpha = 0.35f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        color = SunsetOrange,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.VolunteerActivism,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Need Emergency Relief Supplies?",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Request food, water, or medical drops (${uiState.openReliefRequestsCount} open)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = "Open Relief Request",
+                        tint = SunsetOrange
+                    )
+                }
             }
         }
 

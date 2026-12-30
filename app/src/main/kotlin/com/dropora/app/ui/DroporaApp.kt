@@ -49,6 +49,7 @@ import com.dropora.app.ui.screens.EditProfileScreen
 import com.dropora.app.ui.screens.HomeScreen
 import com.dropora.app.ui.screens.HubsScreen
 import com.dropora.app.ui.screens.ProfileScreen
+import com.dropora.app.ui.screens.ReliefRequestScreen
 import com.dropora.app.ui.screens.VolunteerScreen
 import com.dropora.app.ui.viewmodel.DroporaViewModel
 import kotlinx.coroutines.launch
@@ -61,6 +62,7 @@ private object Routes {
     const val CREATE = "create"
     const val DETAIL = "detail/{dropId}"
     const val EDIT_PROFILE = "edit_profile"
+    const val RELIEF = "relief"
 
     fun detail(dropId: String) = "detail/$dropId"
 }
@@ -185,6 +187,7 @@ fun DroporaApp(
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             onOpenDropsTab = { navigateToTab(Routes.DROPS) },
                             onOpenHubsTab = { navigateToTab(Routes.HUBS) },
+                            onOpenReliefRequest = { navController.navigate(Routes.RELIEF) },
                             onTrackLookup = { code ->
                                 val found = viewModel.findByTrackingCode(code)
                                 if (found != null) {
@@ -234,6 +237,12 @@ fun DroporaApp(
                                 showMessage("Hub availability updated")
                             },
                             onAdjustHubLockers = viewModel::adjustHubLockers,
+                            onAdvanceReliefStatus = { id ->
+                                val updated = viewModel.advanceReliefStatus(id)
+                                if (updated != null) {
+                                    showMessage("Relief ${updated.requestCode} → ${updated.status.label}")
+                                }
+                            },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -306,6 +315,27 @@ fun DroporaApp(
                             )
                             navController.popBackStack()
                             showMessage("Profile updated!")
+                        }
+                    )
+                }
+
+                composable(Routes.RELIEF) {
+                    ReliefRequestScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onSubmit = { name, phone, loc, cat, urg, ppl, items, notes ->
+                            val created = viewModel.submitReliefRequest(
+                                requesterName = name,
+                                contactPhone = phone,
+                                location = loc,
+                                category = cat,
+                                urgency = urg,
+                                peopleAffected = ppl,
+                                itemsNeeded = items,
+                                notes = notes
+                            )
+                            showMessage("Relief request ${created.requestCode} submitted!")
+                            created
                         }
                     )
                 }

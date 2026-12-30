@@ -29,6 +29,9 @@ class DroporaRepository(context: Context) {
     private val _hubs = MutableStateFlow(loadHubs())
     val hubs: StateFlow<List<DropHub>> = _hubs.asStateFlow()
 
+    private val _reliefRequests = MutableStateFlow(loadReliefRequests())
+    val reliefRequests: StateFlow<List<ReliefRequest>> = _reliefRequests.asStateFlow()
+
     val volunteerRoster: List<String> = listOf(
         "Priya S.",
         "Arjun Nair",
@@ -189,6 +192,81 @@ class DroporaRepository(context: Context) {
         persistHubs(updated)
     }
 
+    fun submitReliefRequest(
+        requesterName: String,
+        contactPhone: String,
+        location: String,
+        category: ReliefCategory,
+        urgency: ReliefUrgency,
+        peopleAffected: Int,
+        itemsNeeded: String,
+        notes: String
+    ): ReliefRequest {
+        val existing = _reliefRequests.value.map { it.requestCode }.toSet()
+        var code = FareCalculator.generateReliefCode()
+        while (code in existing) {
+            code = FareCalculator.generateReliefCode()
+        }
+        val created = ReliefRequest(
+            id = UUID.randomUUID().toString(),
+            requestCode = code,
+            requesterName = requesterName.trim(),
+            contactPhone = contactPhone.trim(),
+            location = location.trim(),
+            category = category,
+            urgency = urgency,
+            peopleAffected = peopleAffected.coerceAtLeast(1),
+            itemsNeeded = itemsNeeded.trim(),
+            notes = notes.trim(),
+            status = ReliefStatus.SUBMITTED,
+            assignedVolunteer = null,
+            createdAtMillis = System.currentTimeMillis()
+        )
+        val updated = listOf(created) + _reliefRequests.value
+        _reliefRequests.value = updated
+        persistReliefRequests(updated)
+        return created
+    }
+
+    fun advanceReliefStatus(requestId: String): ReliefRequest? {
+        var result: ReliefRequest? = null
+        val updated = _reliefRequests.value.map { req ->
+            if (req.id == requestId) {
+                val next = req.status.nextStatus()
+                if (next != null) {
+                    val modified = req.copy(status = next)
+                    result = modified
+                    modified
+                } else {
+                    result = req
+                    req
+                }
+            } else {
+                req
+            }
+        }
+        _reliefRequests.value = updated
+        persistReliefRequests(updated)
+        return result
+    }
+
+    fun assignReliefVolunteer(requestId: String, volunteerName: String?) {
+        val updated = _reliefRequests.value.map { req ->
+            if (req.id == requestId) {
+                val nextStatus = if (volunteerName != null && req.status == ReliefStatus.SUBMITTED) {
+                    ReliefStatus.ASSIGNED
+                } else {
+                    req.status
+                }
+                req.copy(assignedVolunteer = volunteerName, status = nextStatus)
+            } else {
+                req
+            }
+        }
+        _reliefRequests.value = updated
+        persistReliefRequests(updated)
+    }
+
     fun findByTrackingCode(code: String): DropItem? {
         val normalized = code.trim().uppercase()
         if (normalized.isEmpty()) return null
@@ -209,6 +287,9 @@ class DroporaRepository(context: Context) {
         persistDrops(seeded)
         _hubs.value = SampleData.hubs
         persistHubs(SampleData.hubs)
+        val seededRelief = SampleData.initialReliefRequests()
+        _reliefRequests.value = seededRelief
+        persistReliefRequests(seededRelief)
     }
 
     private fun generateUniqueTrackingCode(): String {
@@ -264,10 +345,29 @@ class DroporaRepository(context: Context) {
         }
     }
 
+    private fun loadReliefRequests(): List<ReliefRequest> {
+        val raw = prefs.getString(KEY_RELIEF, null)
+        if (raw.isNullOrBlank()) {
+            val seeded = SampleData.initialReliefRequests()
+            persistReliefRequests(seeded)
+            return seeded
+        }
+        return runCatching { json.decodeFromString<List<ReliefRequest>>(raw) }
+            .getOrElse { SampleData.initialReliefRequests() }
+    }
+
+    private fun persistReliefRequests(requests: List<ReliefRequest>) {
+        runCatching {
+            val encoded = json.encodeToString(requests)
+            prefs.edit().putString(KEY_RELIEF, encoded).apply()
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "dropora_prefs"
         private const val KEY_DROPS = "drops_json"
         private const val KEY_SETTINGS = "settings_json"
         private const val KEY_HUBS = "hubs_json"
+        private const val KEY_RELIEF = "relief_requests_json"
     }
 }

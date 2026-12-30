@@ -53,6 +53,12 @@ object FareCalculator {
         return "DRP-$suffix"
     }
 
+    fun generateReliefCode(random: Random = Random.Default): String {
+        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        val suffix = (1..6).map { alphabet[random.nextInt(alphabet.length)] }.joinToString("")
+        return "RLF-$suffix"
+    }
+
     fun formatTimestamp(millis: Long = System.currentTimeMillis()): String {
         val sdf = SimpleDateFormat("MMM d, h:mm a", Locale.getDefault())
         return sdf.format(Date(millis))

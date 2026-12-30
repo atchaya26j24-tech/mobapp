@@ -302,4 +302,40 @@ object SampleData {
             isOpenNow = false
         )
     )
+
+    fun initialReliefRequests(nowMillis: Long = System.currentTimeMillis()): List<ReliefRequest> {
+        val hour = 3_600_000L
+        return listOf(
+            ReliefRequest(
+                id = "rlf-1",
+                requestCode = "RLF-42H9K1",
+                requesterName = "Lakshmi Narayanan",
+                contactPhone = "+91 98402 11904",
+                location = "Community Shelter Hall, Saidapet, Chennai",
+                category = ReliefCategory.WATER,
+                urgency = ReliefUrgency.CRITICAL,
+                peopleAffected = 18,
+                itemsNeeded = "Clean drinking water cans (20L x 6) & ORS packets",
+                notes = "Gate near metro pillar 142 · call on arrival",
+                status = ReliefStatus.ASSIGNED,
+                assignedVolunteer = "Arjun Nair",
+                createdAtMillis = nowMillis - 2 * hour
+            ),
+            ReliefRequest(
+                id = "rlf-2",
+                requestCode = "RLF-78M3P5",
+                requesterName = "Vikram Sethi",
+                contactPhone = "+91 97901 66420",
+                location = "14 Canal Bank Rd, Mylapore, Chennai",
+                category = ReliefCategory.MEDICAL,
+                urgency = ReliefUrgency.HIGH,
+                peopleAffected = 4,
+                itemsNeeded = "First-aid kit, fever medicine & prescription refill",
+                notes = "Elderly residents on ground floor",
+                status = ReliefStatus.SUBMITTED,
+                assignedVolunteer = null,
+                createdAtMillis = nowMillis - 5 * hour
+            )
+        )
+    }
 }

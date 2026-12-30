@@ -11,6 +11,9 @@ import com.dropora.app.data.DropSort
 import com.dropora.app.data.DropStatus
 import com.dropora.app.data.DroporaRepository
 import com.dropora.app.data.PackageSize
+import com.dropora.app.data.ReliefCategory
+import com.dropora.app.data.ReliefRequest
+import com.dropora.app.data.ReliefUrgency
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +29,7 @@ data class CreateDropPrefill(
 data class DroporaUiState(
     val drops: List<DropItem> = emptyList(),
     val hubs: List<DropHub> = emptyList(),
+    val reliefRequests: List<ReliefRequest> = emptyList(),
     val volunteerRoster: List<String> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val searchQuery: String = "",
@@ -58,6 +62,9 @@ data class DroporaUiState(
 
     val openHubsCount: Int
         get() = hubs.count { it.isOpenNow }
+
+    val openReliefRequestsCount: Int
+        get() = reliefRequests.count { it.status.isOpen }
 
     val filteredDrops: List<DropItem>
         get() {
@@ -99,6 +106,7 @@ class DroporaViewModel(
         DroporaUiState(
             drops = repository.drops.value,
             hubs = repository.hubs.value,
+            reliefRequests = repository.reliefRequests.value,
             volunteerRoster = repository.volunteerRoster,
             settings = repository.settings.value
         )
@@ -300,6 +308,41 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun submitReliefRequest(
+        requesterName: String,
+        contactPhone: String,
+        location: String,
+        category: ReliefCategory,
+        urgency: ReliefUrgency,
+        peopleAffected: Int,
+        itemsNeeded: String,
+        notes: String
+    ): ReliefRequest {
+        val created = repository.submitReliefRequest(
+            requesterName = requesterName,
+            contactPhone = contactPhone,
+            location = location,
+            category = category,
+            urgency = urgency,
+            peopleAffected = peopleAffected,
+            itemsNeeded = itemsNeeded,
+            notes = notes
+        )
+        syncFromRepository()
+        return created
+    }
+
+    fun advanceReliefStatus(requestId: String): ReliefRequest? {
+        val updated = repository.advanceReliefStatus(requestId)
+        syncFromRepository()
+        return updated
+    }
+
+    fun assignReliefVolunteer(requestId: String, volunteerName: String?) {
+        repository.assignReliefVolunteer(requestId, volunteerName)
+        syncFromRepository()
+    }
+
     fun resetPassword(email: String, newPassword: String) {
         val current = _uiState.value.settings
         val normalizedEmail = email.trim().ifEmpty { current.userEmail }
@@ -352,6 +395,7 @@ class DroporaViewModel(
             it.copy(
                 drops = repository.drops.value,
                 hubs = repository.hubs.value,
+                reliefRequests = repository.reliefRequests.value,
                 settings = repository.settings.value
             )
         }

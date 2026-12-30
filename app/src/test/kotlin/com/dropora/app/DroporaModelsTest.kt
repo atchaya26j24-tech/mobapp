@@ -2,6 +2,8 @@ package com.dropora.app
 
 import com.dropora.app.data.AppSettings
 import com.dropora.app.data.DropItem
+import com.dropora.app.data.ReliefRequest
+import com.dropora.app.data.ReliefStatus
 import com.dropora.app.data.SampleData
 import com.dropora.app.data.ThemeMode
 import com.dropora.app.data.UserRole
@@ -67,5 +69,19 @@ class DroporaModelsTest {
     fun sampleHubs_arePresentAndValid() {
         assertTrue(SampleData.hubs.isNotEmpty())
         assertTrue(SampleData.hubs.all { it.availableLockers in 0..it.totalLockers })
+    }
+
+    @Test
+    fun reliefRequests_roundTripSerializeAndAdvanceStatus() {
+        val initial = SampleData.initialReliefRequests(nowMillis = 1_700_000_000_000L)
+        val encoded = json.encodeToString(initial)
+        val decoded = json.decodeFromString<List<ReliefRequest>>(encoded)
+
+        assertEquals(initial.size, decoded.size)
+        assertEquals(initial.first().requestCode, decoded.first().requestCode)
+        assertEquals(ReliefStatus.REVIEWED, ReliefStatus.SUBMITTED.nextStatus())
+        assertEquals(ReliefStatus.ASSIGNED, ReliefStatus.REVIEWED.nextStatus())
+        assertEquals(ReliefStatus.FULFILLED, ReliefStatus.ASSIGNED.nextStatus())
+        assertEquals(null, ReliefStatus.FULFILLED.nextStatus())
     }
 }
