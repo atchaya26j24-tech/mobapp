@@ -29,6 +29,10 @@ data class RouteSheetPdfData(
     val signedBy: String
 )
 
+/**
+ * Renders branded A4 PDF delivery route sheets using Android's [PdfDocument] API
+ * and supports saving to Downloads (`MediaStore`) or sharing via `FileProvider`.
+ */
 object RouteSheetPdfGenerator {
     private const val PAGE_WIDTH = 595 // A4 points
     private const val PAGE_HEIGHT = 842
