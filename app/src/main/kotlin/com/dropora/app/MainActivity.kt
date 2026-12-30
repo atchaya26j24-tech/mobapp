@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dropora.app.data.DroporaRepository
 import com.dropora.app.ui.DroporaApp
 import com.dropora.app.ui.screens.LoginScreen
+import com.dropora.app.ui.screens.SignUpScreen
 import com.dropora.app.ui.screens.SplashScreen
 import com.dropora.app.ui.screens.WelcomeScreen
 import com.dropora.app.ui.theme.DroporaTheme
@@ -31,6 +32,7 @@ private enum class LaunchStage {
     SPLASH,
     WELCOME,
     LOGIN,
+    SIGN_UP,
     MAIN
 }
 
@@ -60,10 +62,16 @@ class MainActivity : ComponentActivity() {
                                         fadeOut(tween(340)) + scaleOut(targetScale = 1.04f, animationSpec = tween(340))
                                     )
                             }
-                            targetState == LaunchStage.MAIN || targetState == LaunchStage.LOGIN -> {
-                                (fadeIn(tween(380)) + slideInHorizontally(tween(380)) { it / 6 })
+                            targetState == LaunchStage.MAIN || targetState == LaunchStage.SIGN_UP -> {
+                                (fadeIn(tween(360)) + slideInHorizontally(tween(360)) { it / 6 })
                                     .togetherWith(
-                                        fadeOut(tween(280)) + slideOutHorizontally(tween(280)) { -it / 6 }
+                                        fadeOut(tween(260)) + slideOutHorizontally(tween(260)) { -it / 6 }
+                                    )
+                            }
+                            initialState == LaunchStage.SIGN_UP && targetState == LaunchStage.LOGIN -> {
+                                (fadeIn(tween(340)) + slideInHorizontally(tween(340)) { -it / 6 })
+                                    .togetherWith(
+                                        fadeOut(tween(260)) + slideOutHorizontally(tween(260)) { it / 6 }
                                     )
                             }
                             else -> {
@@ -115,6 +123,21 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onContinueAsGuest = {
                                     viewModel.signInAsGuest()
+                                    stage = LaunchStage.MAIN
+                                },
+                                onOpenSignUp = { stage = LaunchStage.SIGN_UP }
+                            )
+                        }
+                        LaunchStage.SIGN_UP -> {
+                            SignUpScreen(
+                                themeMode = uiState.settings.themeMode,
+                                onBackToLogin = { stage = LaunchStage.LOGIN },
+                                onAccountCreated = { fullName, email, phone ->
+                                    viewModel.registerAccount(
+                                        fullName = fullName,
+                                        email = email,
+                                        phone = phone
+                                    )
                                     stage = LaunchStage.MAIN
                                 }
                             )

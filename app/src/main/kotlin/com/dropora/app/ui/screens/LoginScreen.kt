@@ -34,7 +34,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -100,6 +99,7 @@ fun LoginScreen(
     onBack: (() -> Unit)? = null,
     onSignIn: (email: String, displayName: String?, rememberMe: Boolean) -> Unit,
     onContinueAsGuest: () -> Unit,
+    onOpenSignUp: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // Crisp white status bar icons over Deep Navy hero top
@@ -131,7 +131,6 @@ fun LoginScreen(
     var isLoading by remember { mutableStateOf(false) }
 
     var showForgotDialog by remember { mutableStateOf(false) }
-    var showCreateAccountDialog by remember { mutableStateOf(false) }
     var resetMessage by remember { mutableStateOf<String?>(null) }
 
     val scope = rememberCoroutineScope()
@@ -555,9 +554,9 @@ fun LoginScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                TextButton(onClick = { showCreateAccountDialog = true }) {
+                TextButton(onClick = onOpenSignUp) {
                     Text(
-                        text = "Create Account",
+                        text = "Sign Up",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -623,94 +622,6 @@ fun LoginScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showForgotDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
-
-    // Quick Create Account Dialog
-    if (showCreateAccountDialog) {
-        var newName by remember { mutableStateOf("") }
-        var newEmail by remember { mutableStateOf("") }
-        var newPassword by remember { mutableStateOf("") }
-        var signUpError by remember { mutableStateOf<String?>(null) }
-
-        AlertDialog(
-            onDismissRequest = { showCreateAccountDialog = false },
-            title = { Text("Create Dropora Account") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
-                        value = newName,
-                        onValueChange = {
-                            newName = it
-                            signUpError = null
-                        },
-                        label = { Text("Full Name") },
-                        leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = newEmail,
-                        onValueChange = {
-                            newEmail = it
-                            signUpError = null
-                        },
-                        label = { Text("Email Address") },
-                        leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = newPassword,
-                        onValueChange = {
-                            newPassword = it
-                            signUpError = null
-                        },
-                        label = { Text("Password") },
-                        leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (signUpError != null) {
-                        Text(
-                            text = signUpError.orEmpty(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val validation = AuthValidator.validateLogin(newEmail, newPassword)
-                        when {
-                            newName.isBlank() -> signUpError = "Please enter your name"
-                            validation.emailError != null -> signUpError = validation.emailError
-                            validation.passwordError != null -> signUpError = validation.passwordError
-                            else -> {
-                                showCreateAccountDialog = false
-                                onSignIn(newEmail.trim(), newName.trim(), true)
-                            }
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SunsetOrange,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text("Sign Up")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCreateAccountDialog = false }) {
                     Text("Cancel")
                 }
             }

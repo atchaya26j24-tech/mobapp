@@ -224,6 +224,20 @@ class DroporaViewModel(
         syncFromRepository()
     }
 
+    fun registerAccount(fullName: String, email: String, phone: String) {
+        val current = _uiState.value.settings
+        val next = current.copy(
+            userName = fullName.trim().ifEmpty { current.userName },
+            userEmail = email.trim().ifEmpty { current.userEmail },
+            userPhone = phone.trim().ifEmpty { current.userPhone },
+            hasSeenWelcome = true,
+            isLoggedIn = true,
+            rememberMe = true
+        )
+        repository.updateSettings(next)
+        syncFromRepository()
+    }
+
     fun updateProfile(
         userName: String,
         userEmail: String,
