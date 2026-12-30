@@ -2,6 +2,14 @@ package com.dropora.app.data
 
 import kotlinx.serialization.Serializable
 
+/**
+ * Lifecycle stage for a parcel delivery inside Dropora.
+ *
+ * @property label Full human-readable status title shown on tracking timelines.
+ * @property shortLabel Compact label suited for status pills and badges.
+ * @property stepIndex Ordered 0-based milestone index (`-1` when cancelled).
+ * @property progress Normalized visual progress ratio in `[0f, 1f]`.
+ */
 @Serializable
 enum class DropStatus(
     val label: String,
