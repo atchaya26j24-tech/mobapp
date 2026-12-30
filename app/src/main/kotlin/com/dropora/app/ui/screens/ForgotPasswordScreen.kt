@@ -114,10 +114,10 @@ private enum class ResetStep(val stepNumber: Int, val label: String) {
 @Composable
 fun ForgotPasswordScreen(
     themeMode: ThemeMode,
-    initialEmail: String = "",
     onBackToLogin: () -> Unit,
     onPasswordResetSuccess: (email: String, newPassword: String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    initialEmail: String = ""
 ) {
     // Crisp white status bar icons over Deep Navy hero top
     val view = LocalView.current
