@@ -99,15 +99,15 @@ fun AdminScreen(
     onAdvanceStatus: (String) -> Unit,
     onToggleHubOpen: (String) -> Unit,
     onAdjustHubLockers: (hubId: String, delta: Int) -> Unit,
+    onOpenDropDetail: (String) -> Unit,
+    modifier: Modifier = Modifier,
     onAdvanceReliefStatus: (String) -> Unit = {},
     onOpenReliefManagement: () -> Unit = {},
     onOpenReliefResources: () -> Unit = {},
     onOpenVolunteerManagement: () -> Unit = {},
     onOpenAllocations: () -> Unit = {},
     onOpenReports: () -> Unit = {},
-    onSyncCloud: () -> Unit = {},
-    onOpenDropDetail: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onSyncCloud: () -> Unit = {}
 ) {
     var selectedSection by rememberSaveable { mutableIntStateOf(0) } // 0=Dashboard, 1=Orders, 2=Hubs
     var orderSearch by rememberSaveable { mutableStateOf("") }
