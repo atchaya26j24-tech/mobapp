@@ -90,8 +90,8 @@ fun MaterialAllocationScreen(
     onAllocate: (requestId: String, resourceId: String, quantity: Int, volunteerName: String?) -> Result<MaterialAllocation>,
     onAdvanceStatus: (String) -> Unit,
     onDeleteAllocation: (String) -> Unit,
-    onOpenRouteSheet: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenRouteSheet: () -> Unit = {}
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedStatus by rememberSaveable { mutableStateOf<AllocationStatus?>(null) }
