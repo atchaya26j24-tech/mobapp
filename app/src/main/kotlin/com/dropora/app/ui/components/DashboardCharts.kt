@@ -150,8 +150,8 @@ fun WeeklyBarChart(
     values: List<Int>,
     barColor: Color,
     highlightColor: Color,
-    highlightIndex: Int = values.lastIndex,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    highlightIndex: Int = values.lastIndex
 ) {
     val growFactor = remember { Animatable(0f) }
     LaunchedEffect(values) {
