@@ -43,6 +43,7 @@ import androidx.navigation.navArgument
 import com.dropora.app.data.UserRole
 import com.dropora.app.ui.screens.AdminScreen
 import com.dropora.app.ui.screens.CreateDropScreen
+import com.dropora.app.ui.screens.DeliveryReportsScreen
 import com.dropora.app.ui.screens.DropDetailScreen
 import com.dropora.app.ui.screens.DropMapScreen
 import com.dropora.app.ui.screens.DropsScreen
@@ -81,6 +82,7 @@ private object Routes {
     const val ROUTE_SHEET = "route_sheet"
     const val LIVE_TRACK = "live_track/{dropId}"
     const val SAFETY_GUIDES = "safety_guides"
+    const val REPORTS = "reports"
 
     fun detail(dropId: String) = "detail/$dropId"
     fun liveTrack(dropId: String) = "live_track/$dropId"
@@ -271,6 +273,7 @@ fun DroporaApp(
                             onOpenReliefResources = { navController.navigate(Routes.RELIEF_RESOURCES) },
                             onOpenVolunteerManagement = { navController.navigate(Routes.VOLUNTEER_MANAGE) },
                             onOpenAllocations = { navController.navigate(Routes.ALLOCATIONS) },
+                            onOpenReports = { navController.navigate(Routes.REPORTS) },
                             onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                             modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                         )
@@ -376,6 +379,7 @@ fun DroporaApp(
                             showMessage("Sample shipments restored")
                         },
                         onOpenWelcome = onOpenWelcome,
+                        onOpenReports = { navController.navigate(Routes.REPORTS) },
                         onSignOut = onSignOut,
                         modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
                     )
@@ -435,6 +439,15 @@ fun DroporaApp(
                             viewModel.deletePersonalContact(id)
                             showMessage("Emergency contact removed")
                         },
+                        onShowMessage = ::showMessage
+                    )
+                }
+
+                composable(Routes.REPORTS) {
+                    DeliveryReportsScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onOpenDropDetail = { id -> navController.navigate(Routes.detail(id)) },
                         onShowMessage = ::showMessage
                     )
                 }
