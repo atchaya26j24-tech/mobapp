@@ -15,6 +15,10 @@ data class FareBreakdown(
     val total: Double
 )
 
+/**
+ * Calculates parcel fares, generates unique human-readable tracking/relief/allocation codes,
+ * and builds timeline event templates for every [DropStatus] transition.
+ */
 object FareCalculator {
     const val WEIGHT_RATE_PER_KG = 0.90
     const val FRAGILE_FEE = 3.50
